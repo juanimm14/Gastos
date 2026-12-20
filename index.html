@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mis Gastos</title>
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#1d63f0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,727 +12,374 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   :root {
-    --bg: #ffffff;
-    --surface: #f7f7f5;
-    --border: #e8e8e4;
-    --text: #1a1a1a;
-    --text-soft: #6b6b65;
-    --accent: #2563eb;
-    --accent-light: #eff6ff;
-    --red: #dc2626;
-    --red-light: #fef2f2;
+    --bg: #f2f5fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --soft: #64748b;
+    --line: #e8ecf3;
+    --blue: #1d63f0;
+    --red: #ef4444;
     --green: #16a34a;
-    --green-light: #f0fdf4;
-    --amber: #d97706;
-    --amber-light: #fffbeb;
-    --purple: #7c3aed;
-    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
-    --radius: 10px;
-    --radius-sm: 6px;
+    --amber: #f59e0b;
+    --r: 18px;
+    --sh: 0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.06);
   }
 
   html, body { max-width: 100%; overflow-x: hidden; }
 
   body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
+    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: #dde3f0;
     color: var(--text);
-    font-size: 18px;
-    line-height: 1.5;
-    min-height: 100vh;
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+    font-size: 15px;
+    line-height: 1.4;
   }
 
-  /* ─── AUTH ─────────────────────────────────────── */
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select, textarea { font-family: inherit; font-size: 16px; color: var(--text); }
+  .i { flex-shrink: 0; vertical-align: middle; }
+  .muted { color: var(--soft); }
+
+  /* ─── LOGIN ─────────────────────────────────────── */
   #auth-screen {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: none;
+    flex-direction: column;
     min-height: 100vh;
+    background: linear-gradient(160deg, #1a5ff0 0%, #3b82f6 55%, #60a5fa 100%);
   }
-
+  .auth-hero { color: #fff; padding: calc(56px + env(safe-area-inset-top)) 28px 28px; text-align: center; }
+  .auth-hero h1 { font-size: 32px; font-weight: 700; letter-spacing: -.01em; }
+  .auth-hero p { opacity: .85; margin-top: 6px; }
   .auth-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 40px;
-    width: 100%;
-    max-width: 360px;
-    box-shadow: var(--shadow-md);
+    background: #fff; border-radius: 28px 28px 0 0; flex: 1;
+    padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+    width: 100%; max-width: 480px; margin: 0 auto;
   }
+  .auth-card .fld { margin-bottom: 14px; }
+  .auth-error { display: none; background: #fef2f2; color: var(--red); border: 1px solid #fecaca; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+  .auth-or { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: #94a3b8; font-size: 12px; }
+  .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .auth-ver { text-align: center; margin-top: 22px; font-size: 11px; color: #94a3b8; }
 
-  .auth-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 32px;
-    margin-bottom: 4px;
-  }
-
-  .auth-sub {
-    color: var(--text-soft);
-    font-size: 15px;
-    margin-bottom: 28px;
-  }
-
-  .field { margin-bottom: 16px; }
-  .field label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 6px;
-  }
-
-  input[type="email"],
-  input[type="password"],
-  input[type="text"],
-  input[type="number"],
-  select {
-    width: 100%;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px 13px;
-    font-size: 15px;
-    font-family: inherit;
-    background: white;
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-
-  input:focus, select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
-  }
-
-  .auth-error {
-    background: var(--red-light);
-    border: 1px solid #fecaca;
-    color: var(--red);
-    border-radius: var(--radius-sm);
-    padding: 10px 14px;
-    font-size: 14px;
-    margin-bottom: 16px;
+  /* ─── APP SHELL ─────────────────────────────────── */
+  #app {
     display: none;
-  }
-
-  /* ─── BUTTONS ───────────────────────────────────── */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 9px 18px;
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    font-weight: 500;
-    font-family: inherit;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-    line-height: 1;
-  }
-
-  .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
-  .btn-primary:hover { background: #1d4ed8; }
-  .btn-ghost { background: transparent; color: var(--text-soft); border-color: var(--border); }
-  .btn-ghost:hover { background: var(--surface); color: var(--text); }
-  .btn-icon.btn-ghost { background: var(--surface); }
-  .btn-icon.btn-ghost:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
-  .btn-danger { background: var(--red-light); color: var(--red); border-color: #fecaca; }
-  .btn-danger:hover { background: #fee2e2; }
-  .btn-success { background: var(--green-light); color: var(--green); border-color: #bbf7d0; }
-  .btn-success:hover { background: #dcfce7; }
-  .btn-full { width: 100%; justify-content: center; }
-  .btn-sm { padding: 6px 12px; font-size: 13px; }
-  .btn-icon { padding: 5px 9px; font-size: 14px; }
-
-  /* ─── APP LAYOUT ─────────────────────────────────── */
-  #app { display: none; min-height: 100vh; flex-direction: column; }
-
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: white;
-    border-bottom: 1px solid var(--border);
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 56px;
-    box-shadow: var(--shadow);
-  }
-
-  .header-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 23px;
-  }
-
-  /* ─── MES STRIP ─────────────────────────────────── */
-  .mes-strip {
-    position: sticky;
-    top: 56px;
-    z-index: 90;
-    background: white;
-    border-bottom: 1px solid var(--border);
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .mes-nav { display: flex; align-items: center; gap: 6px; }
-
-  .mes-btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 4px 12px;
-    cursor: pointer;
-    font-size: 16px;
-    color: var(--text-soft);
-    transition: all 0.15s;
-    font-family: inherit;
-  }
-
-  .mes-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
-
-  .mes-pill {
-    background: var(--accent);
-    color: white;
-    border-radius: 20px;
-    padding: 4px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  .mes-full {
-    font-family: 'DM Serif Display', serif;
-    font-size: 21px;
-    color: var(--text);
-  }
-
-  .view-tabs {
-    display: flex;
-    gap: 3px;
-    margin-left: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 3px;
-    flex-shrink: 0;
-  }
-
-  .view-tab {
-    border: none;
-    background: transparent;
-    padding: 5px 15px;
-    border-radius: 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-soft);
-    cursor: pointer;
-    font-family: inherit;
-    transition: all 0.15s;
-  }
-
-  .view-tab:hover { color: var(--text); }
-  .view-tab.active { background: var(--accent); color: white; }
-
-  .dash-titulo {
-    font-family: 'DM Serif Display', serif;
-    font-size: 26px;
-    margin-bottom: 16px;
-  }
-
-  /* ─── RESUMEN BAR ───────────────────────────────── */
-  .resumen-bar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 20px;
-    display: flex;
-    gap: 0;
-    flex-wrap: wrap;
-    overflow-x: auto;
-  }
-
-  .rb-item {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 4px 18px 4px 0;
-    margin-right: 18px;
-    border-right: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-
-  .rb-item:last-child { border-right: none; margin-right: 0; }
-  .rb-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-soft); font-weight: 600; }
-  .rb-val { font-size: 17px; font-weight: 600; }
-
-  /* ─── MAIN ──────────────────────────────────────── */
-  main {
-    flex: 1;
-    padding: 20px;
-    max-width: 900px;
+    max-width: 600px;
     margin: 0 auto;
-    width: 100%;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    box-shadow: 0 0 40px rgba(15,23,42,.10);
   }
 
-  /* ─── SECCIÓN ───────────────────────────────────── */
-  .seccion {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-bottom: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
+  /* ─── HERO ──────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(160deg, #1a5ff0 0%, #3b82f6 100%);
+    color: #fff;
+    padding: calc(16px + env(safe-area-inset-top)) 16px 70px;
+    border-radius: 0 0 28px 28px;
   }
-
-  .sec-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 11px 14px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    user-select: none;
-    gap: 8px;
+  .hero.green { background: linear-gradient(160deg, #0d9a55 0%, #22c55e 100%); }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .hero h1 { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; letter-spacing: -.01em; }
+  .ver { font-size: 10px; font-weight: 700; background: rgba(255,255,255,.24); padding: 2px 8px; border-radius: 10px; letter-spacing: .03em; }
+  .ib { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.18); color: #fff; flex: 0 0 40px; }
+  .ib.dark { background: #eef2f9; color: var(--text); }
+  .mnav { display: flex; gap: 8px; align-items: center; }
+  .mpill {
+    flex: 1; height: 40px; border-radius: 12px; background: rgba(255,255,255,.2); color: #fff;
+    font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px;
   }
+  .light .mpill { background: #eef2f9; color: var(--text); }
 
-  .sec-header-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .sec-titulo { font-weight: 600; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sec-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .sec-total { font-size: 15px; font-weight: 600; color: var(--text-soft); }
-  .sec-chevron { font-size: 13px; color: var(--text-soft); transition: transform 0.2s; }
+  .pull { margin-top: -50px; padding: 0 14px; display: flex; flex-direction: column; gap: 14px; }
 
-  .seccion.collapsed .sec-chevron { transform: rotate(-90deg); }
-  .seccion.collapsed .sec-body { display: none; }
+  .card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: 16px; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-h b { font-size: 16px; font-weight: 700; }
+  .card-h a { color: var(--blue); font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; }
 
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .d-blue   { background: var(--accent); }
-  .d-red    { background: var(--red); }
-  .d-green  { background: var(--green); }
-  .d-amber  { background: var(--amber); }
-  .d-purple { background: var(--purple); }
+  /* ─── TILES (resumen) ───────────────────────────── */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+  .tile-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .t-ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 30px; }
+  .tile small { color: var(--soft); font-size: 12px; font-weight: 500; }
+  .tile b { display: block; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
 
-  /* ─── ITEMS ─────────────────────────────────────── */
-  .item-row {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) 104px 112px 86px;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    transition: background 0.1s;
-  }
-  .ic-fin { color: var(--text-soft); font-size: 11px; white-space: nowrap; padding: 4px 6px; }
-  .ic-sub { color: var(--text-soft); font-size: 12px; margin-top: 1px; }
-  .ic-sub-cuota { color: var(--accent); font-weight: 600; }
-  .ic-sub-fin   { color: var(--amber); font-weight: 500; }
+  /* ─── DONUT ─────────────────────────────────────── */
+  .donut-wrap { display: flex; align-items: center; gap: 14px; }
+  .donut { width: 128px; height: 128px; flex: 0 0 128px; transform: rotate(-90deg); }
+  .donut text { transform: rotate(90deg); transform-origin: 21px 21px; text-anchor: middle; fill: var(--text); }
+  .legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+  .lg { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+  .lg i { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
+  .lg span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #334155; }
+  .lg b { font-weight: 700; }
 
-  .item-row:last-child { border-bottom: none; }
-  .item-row:hover { background: #fafaf8; }
+  /* ─── BARRA PAGADO / PENDIENTE ──────────────────── */
+  .pbar { display: flex; height: 26px; border-radius: 13px; overflow: hidden; background: #eef2f9; font-size: 11px; font-weight: 700; color: #fff; }
+  .pbar div { display: flex; align-items: center; justify-content: center; min-width: 0; }
+  .pstats { display: flex; gap: 10px; margin-top: 12px; }
+  .pstats > div { flex: 1; min-width: 0; }
+  .pstats small { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 12px; }
+  .pstats small i { width: 9px; height: 9px; border-radius: 50%; }
+  .pstats b { display: block; font-size: 17px; font-weight: 700; margin-top: 2px; }
 
-  .ic { padding: 9px 13px; font-size: 15px; }
-  .ic-nombre { color: var(--text); overflow-wrap: break-word; min-width: 0; }
-  .ic-cuotas { color: var(--text-soft); font-size: 12px; white-space: nowrap; }
-  .ic-monto  { font-weight: 500; white-space: nowrap; text-align: right; }
-  .ic-estado { text-align: center; white-space: nowrap; }
-  .ic-acciones { display: flex; gap: 3px; padding: 6px 9px; }
+  /* ─── HEADERS CLAROS (Gastos) ───────────────────── */
+  .lhead { background: #fff; padding: calc(16px + env(safe-area-inset-top)) 16px 14px; border-radius: 0 0 24px 24px; box-shadow: var(--sh); }
+  .lhead .hero-top h1 { color: var(--text); }
+  .search { display: flex; align-items: center; gap: 8px; background: #f1f4fa; border-radius: 14px; padding: 0 12px; margin-top: 12px; height: 44px; }
+  .search input { flex: 1; border: none; background: none; outline: none; min-width: 0; height: 100%; }
+  .search .i { color: #94a3b8; }
+  .fchips { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+  .fchips::-webkit-scrollbar { display: none; }
+  .fc { flex: 0 0 auto; padding: 7px 14px; border-radius: 18px; background: #eef2f9; color: #475569; font-size: 13px; font-weight: 600; }
+  .fc.on { background: var(--blue); color: #fff; }
+  .list-pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    border-radius: 12px;
-    padding: 3px 10px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    border: 1px solid transparent;
-    white-space: nowrap;
-    transition: background 0.12s;
-  }
+  .strip { display: flex; gap: 10px; }
+  .strip > div { flex: 1; background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: var(--sh); min-width: 0; }
+  .strip small { color: var(--soft); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .strip b { display: block; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .badge-ok  { background: var(--green-light); color: var(--green); border-color: #bbf7d0; }
-  .badge-ok:hover { background: #dcfce7; }
-  .badge-no  { background: var(--red-light); color: var(--red); border-color: #fecaca; }
-  .badge-no:hover { background: #fee2e2; }
-  .empty-msg {
-    padding: 12px 16px;
-    color: var(--text-soft);
-    font-size: 14px;
-    font-style: italic;
-  }
+  /* ─── TARJETAS DE CATEGORÍA ─────────────────────── */
+  .cat-card { width: 100%; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 12px; box-shadow: var(--sh); text-align: left; }
+  .ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: 0 0 44px; }
+  .cat-main { flex: 1; min-width: 0; }
+  .cat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .cat-row b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .cat-row .amt { font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .bar { height: 6px; border-radius: 3px; margin: 7px 0 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; }
+  .cat-main small { color: var(--soft); font-size: 12px; }
+  .chev { color: #a3aec2; flex: 0 0 auto; display: grid; }
+  .dashed { width: 100%; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 14px; color: var(--soft); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
-  /* ─── ADD ROW ───────────────────────────────────── */
-  .add-row {
-    display: flex;
-    gap: 6px;
-    padding: 9px 12px;
-    background: #fafaf8;
-    border-top: 1px dashed var(--border);
-    flex-wrap: wrap;
-    align-items: center;
-  }
+  /* ─── DETALLE ───────────────────────────────────── */
+  .dhero { color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 18px; border-radius: 0 0 28px 28px; }
+  .dtop { display: flex; align-items: center; justify-content: space-between; }
+  .dtop b { font-size: 17px; font-weight: 700; }
+  .dtotal { text-align: center; margin: 10px 0 14px; }
+  .dtotal h2 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+  .dtotal small { opacity: .88; font-size: 13px; }
+  .dstats { display: flex; gap: 10px; }
+  .dstat { flex: 1; background: #fff; color: var(--text); border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .dstat small { display: block; color: var(--soft); font-size: 12px; }
+  .dstat b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dstat .t-ico { width: 34px; height: 34px; flex-basis: 34px; }
+  .rows { background: #fff; border-radius: 18px; box-shadow: var(--sh); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 12px; border-bottom: 1px solid var(--line); cursor: pointer; width: 100%; text-align: left; }
+  .row:last-child { border-bottom: none; }
+  .row:active { background: #f8fafc; }
+  .av { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: 0 0 40px; }
+  .rmain { flex: 1; min-width: 0; }
+  .rmain b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .rsub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+  .cu { font-size: 12px; color: var(--soft); }
+  .cu .a { color: var(--blue); font-weight: 600; }
+  .cu .f { color: var(--amber); font-weight: 600; }
+  .note { font-size: 12px; color: var(--soft); margin-top: 2px; overflow-wrap: anywhere; }
+  .ramt { font-weight: 700; font-size: 15px; white-space: nowrap; text-align: right; }
+  .dots { width: 36px; height: 40px; display: grid; place-items: center; color: #94a3b8; flex: 0 0 36px; border-radius: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .chip.ok { background: #e8f8ee; color: var(--green); }
+  .chip.no { background: #fdeceb; color: var(--red); }
+  .tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--soft); background: #eef2f9; padding: 2px 8px; border-radius: 9px; }
+  .sub-rows { background: #f8fafc; border-bottom: 1px solid var(--line); }
+  .sub-rows .row { padding-left: 24px; cursor: default; }
+  .sub-rows .row:active { background: none; }
+  .addsub { width: 100%; padding: 11px 12px 11px 24px; color: var(--blue); font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .rarrow { color: #a3aec2; transition: transform .15s; display: grid; }
+  .rarrow.open { transform: rotate(90deg); }
+  .empty { padding: 28px 18px; text-align: center; color: var(--soft); font-size: 14px; }
+  .dbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(600px, 100%); padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 70%, rgba(242,245,251,0)); z-index: 60; }
 
-  .add-row input, .add-row select {
-    flex: 1;
-    min-width: 90px;
-    padding: 7px 10px;
-    font-size: 14px;
-  }
+  /* ─── NAV INFERIOR ──────────────────────────────── */
+  #nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(600px, 100%); z-index: 60; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -4px 20px rgba(15,23,42,.08); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
+  .nav-in { display: flex; align-items: center; justify-content: space-around; }
+  .nv { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; color: #94a3b8; font-size: 11px; font-weight: 600; min-width: 0; }
+  .nv.on { color: var(--blue); }
+  .fab { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(160deg, #1a5ff0, #3b82f6); color: #fff; display: grid; place-items: center; margin: -30px 6px 0; box-shadow: 0 6px 16px rgba(29,99,240,.45); flex: 0 0 56px; }
 
-  .add-row .inp-cuotas { max-width: 90px; flex: 0 0 90px; }
-  .add-row .inp-monto  { max-width: 120px; flex: 0 0 120px; }
-
-  /* ─── COBRADO ───────────────────────────────────── */
-  .cobrado-val { color: var(--green); font-weight: 500; }
-
-  /* ─── RESUMEN FINAL ─────────────────────────────── */
-  .resumen-final {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-bottom: 20px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-  }
-
-  .rf-header {
-    padding: 12px 16px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    font-weight: 600;
-    font-size: 15px;
-  }
-
-  .rf-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .rf-celda {
-    padding: 14px 16px;
-    border-right: 1px solid var(--border);
-  }
-
-  .rf-celda:last-child { border-right: none; }
-  .rf-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft); margin-bottom: 4px; font-weight: 600; }
-  .rf-val   { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; }
-
-  /* ─── MODAL ─────────────────────────────────────── */
-  .overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.38);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
+  /* ─── SHEETS ────────────────────────────────────── */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 200; align-items: flex-end; justify-content: center; }
+  .overlay.l2 { z-index: 210; }
   .overlay.open { display: flex; }
+  .sheet { background: #fff; width: 100%; max-width: 600px; border-radius: 26px 26px 0 0; max-height: 92vh; display: flex; flex-direction: column; animation: up .2s ease; padding-bottom: env(safe-area-inset-bottom); }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  .grab { width: 40px; height: 4px; background: #d5dbe7; border-radius: 2px; margin: 10px auto 0; flex: 0 0 auto; }
+  .sh-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 6px; flex: 0 0 auto; }
+  .sh-h b { font-size: 17px; font-weight: 700; }
+  .x { width: 34px; height: 34px; border-radius: 50%; background: #eef2f9; display: grid; place-items: center; color: #475569; }
+  .sh-b { padding: 8px 18px 6px; overflow-y: auto; flex: 1 1 auto; }
+  .sh-f { display: flex; gap: 10px; padding: 12px 18px 16px; flex: 0 0 auto; }
+  .btn { flex: 1; height: 50px; border-radius: 14px; font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn.pri { background: var(--blue); color: #fff; box-shadow: 0 6px 14px rgba(29,99,240,.28); }
+  .btn.dng { background: #fdeceb; color: var(--red); flex: 0 0 auto; padding: 0 18px; }
+  .btn.dng2 { background: var(--red); color: #fff; }
+  .btn.gho { background: #eef2f9; color: #334155; }
+  .btn.full { width: 100%; flex: none; }
 
-  .modal {
-    background: white;
-    border-radius: 14px;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
-    overflow: hidden;
-    animation: modalIn 0.18s ease;
+  .fld { margin-bottom: 14px; }
+  .fld > label { display: block; font-size: 12px; font-weight: 600; color: var(--soft); margin-bottom: 6px; }
+  .fld input[type=text], .fld input[type=number], .fld input[type=email], .fld input[type=password], .fld select, .fld textarea {
+    width: 100%; border: 1px solid #dfe5ef; border-radius: 12px; padding: 12px 14px; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s;
   }
+  .fld textarea { resize: none; min-height: 70px; }
+  .fld input:focus, .fld select:focus, .fld textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,99,240,.12); }
+  .fld input:disabled { background: #f3f5fa; color: var(--soft); }
+  .tg { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .tg b { font-size: 15px; font-weight: 600; display: block; }
+  .tg small { color: var(--soft); font-size: 12px; }
+  .sw { position: relative; width: 50px; height: 30px; flex: 0 0 50px; }
+  .sw input { opacity: 0; width: 100%; height: 100%; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .sw span { position: absolute; inset: 0; background: #cdd5e2; border-radius: 15px; transition: background .15s; }
+  .sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; background: #fff; border-radius: 50%; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .sw input:checked + span { background: var(--green); }
+  .sw input:checked + span::after { transform: translateX(20px); }
+  .seg { display: flex; background: #eef2f9; border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+  .seg button { flex: 1; padding: 10px; border-radius: 11px; font-weight: 700; font-size: 14px; color: #64748b; }
+  .seg button.on { background: var(--blue); color: #fff; box-shadow: 0 3px 8px rgba(29,99,240,.3); }
+  .pick { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px solid #dfe5ef; border-radius: 12px; padding: 8px 12px; text-align: left; font-weight: 600; }
+  .pick .ico { width: 30px; height: 30px; flex-basis: 30px; border-radius: 10px; }
+  .pick span.t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cs { padding: 8px 14px; border-radius: 18px; background: #eef2f9; font-weight: 600; font-size: 14px; color: #475569; }
+  .cs.on { background: var(--blue); color: #fff; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #d5dbe7; }
+  .swatch.on { box-shadow: 0 0 0 3px #0f172a; }
+  .igrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .igrid button { aspect-ratio: 1; border-radius: 14px; background: #eef2f9; color: #475569; display: grid; place-items: center; }
+  .igrid button.on { background: var(--blue); color: #fff; }
+  .cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-bottom: 6px; }
+  .cg { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px; border: 1px solid var(--line); border-radius: 16px; font-size: 12px; font-weight: 600; text-align: center; min-width: 0; }
+  .cg span { overflow-wrap: anywhere; line-height: 1.2; }
+  .cg.on { border-color: var(--blue); background: #f1f6ff; }
+  .menu { padding: 4px 10px 16px; }
+  .mi { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 10px; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: left; }
+  .mi:active { background: #f3f5fa; }
+  .mi.red { color: var(--red); }
+  .mi .i { color: #64748b; }
+  .mi.red .i { color: var(--red); }
+  .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-bottom: 8px; }
+  .mgrid button { padding: 14px 4px; border-radius: 14px; background: #eef2f9; font-weight: 600; }
+  .mgrid button.on { background: var(--blue); color: #fff; }
+  .yrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 18px; font-weight: 700; }
+  .sh-ver { text-align: center; font-size: 12px; color: #94a3b8; padding: 4px 0 12px; }
 
-  @keyframes modalIn { from { opacity:0; transform: scale(0.96); } }
-
-  .modal-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
-    font-weight: 600;
-    font-size: 17px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .modal-close {
-    background: none; border: none; font-size: 22px; cursor: pointer;
-    color: var(--text-soft); line-height: 1; padding: 0;
-  }
-
-  .modal-body { padding: 20px; }
-  .modal-footer { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
-
-  /* ─── TOAST ─────────────────────────────────────── */
-  #toast {
-    position: fixed;
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%) translateY(80px);
-    background: #1a1a1a;
-    color: white;
-    padding: 9px 20px;
-    border-radius: 24px;
-    font-size: 14px;
-    font-weight: 500;
-    z-index: 999;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
-  #toast.show { transform: translateX(-50%) translateY(0); }
-
-  #version-badge {
-    display: inline-flex;
-    align-items: center;
-    background: var(--accent);
-    color: white;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    padding: 2px 8px;
-    border-radius: 10px;
-    margin-left: 8px;
-    vertical-align: middle;
-  }
-
-  /* ─── LOADING ───────────────────────────────────── */
-  .loading-wrap {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(255,255,255,0.75);
-    z-index: 500;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    flex-direction: column;
-  }
-
+  /* ─── TOAST / LOADING ───────────────────────────── */
+  #toast { position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(30px); opacity: 0; background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 24px; font-size: 14px; font-weight: 600; z-index: 999; white-space: nowrap; pointer-events: none; transition: all .2s; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .loading-wrap { display: none; position: fixed; inset: 0; background: rgba(242,245,251,.8); z-index: 500; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
   .loading-wrap.show { display: flex; }
-
-  .spinner {
-    width: 34px; height: 34px;
-    border: 3px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.65s linear infinite;
-  }
-
+  .spinner { width: 36px; height: 36px; border: 3px solid #dbe3f1; border-top-color: var(--blue); border-radius: 50%; animation: spin .7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .tile-link { cursor: pointer; }
+  .tile-link:active { background: #f8fafc; }
+  .span-m { grid-column: 1 / -1; }
 
-  /* ─── GRÁFICOS ──────────────────────────────────── */
-  .grafico-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-bottom: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    padding: 16px 14px;
-  }
-  .grafico-titulo {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 14px;
-  }
-  .grafico-canvas-wrap { display: flex; justify-content: center; }
-  .grafico-leyenda { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-  .ley-item { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-soft); }
-  .ley-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-  .ley-val { font-weight: 600; color: var(--text); margin-left: 2px; }
+  /* ─── ESCRITORIO (PC) ───────────────────────────── */
+  @media (min-width: 900px) {
+    body { background: #e9eef7; }
+    #app { max-width: none; margin: 0 0 0 232px; box-shadow: none; padding-bottom: 48px; background: var(--bg); }
+    #screen { max-width: 1120px; margin: 0 auto; padding-bottom: 24px; }
 
-  /* ─── RESPONSIVE ────────────────────────────────── */
-  @media (max-width: 580px) {
-    /* Base uniforme */
-    body { font-size: 15px; }
+    /* Menú lateral */
+    #nav { display: flex !important; flex-direction: column; top: 0; bottom: 0; left: 0; transform: none; width: 232px;
+           border-radius: 0; padding: 22px 14px 18px; box-shadow: 1px 0 0 var(--line); }
+    #nav::before { content: "Mis Gastos"; display: block; font-size: 21px; font-weight: 700; letter-spacing: -.01em; padding: 2px 12px 18px; }
+    #nav::after { content: "Mis Gastos " attr(data-ver); margin-top: auto; padding: 12px; font-size: 11px; color: #94a3b8; }
+    .nav-in { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; }
+    .nv { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15px; }
+    .nv:hover { background: #f3f6fb; }
+    .nv.on { background: #eaf1ff; }
+    .fab { order: -1; width: 100%; height: 50px; border-radius: 14px; margin: 0 0 14px; flex: none; gap: 8px; grid-auto-flow: column; justify-content: center; font-weight: 700; font-size: 15px; box-shadow: 0 6px 14px rgba(29,99,240,.3); }
+    .fab::after { content: "Agregar"; }
 
-    /* Header compacto */
-    header, .mes-strip { padding-left: 12px; padding-right: 12px; }
-    header { height: 44px; }
-    .header-title { font-size: 18px; }
+    /* Encabezados como tarjetas */
+    .hero, .dhero { margin: 16px 16px 0; border-radius: 24px; padding-left: 24px; padding-right: 24px; }
+    .lhead { margin: 16px 16px 0; border-radius: 24px; padding-left: 24px; padding-right: 24px; }
+    .mnav { max-width: 560px; }
+    .hero-top h1 { font-size: 26px; }
 
-    /* Mes strip */
-    .mes-full { font-size: 18px; }
-    .mes-pill { font-size: 12px; padding: 2px 10px; }
-    .mes-strip { padding-top: 5px; padding-bottom: 5px; gap: 6px; }
-    .view-tabs { margin-left: 0; width: 100%; order: 3; }
-    .view-tab { flex: 1; padding: 6px 10px; font-size: 12px; text-align: center; }
-    .dash-titulo { font-size: 20px; margin-bottom: 10px; }
+    /* Columnas */
+    .pull, .list-pad { padding-left: 16px; padding-right: 16px; }
+    .pull { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .pull > :first-child, .pull > .dashed { grid-column: 1 / -1; }
+    .tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .span-m { grid-column: auto; }
+    .tile b { font-size: 21px; }
+    .list-pad { padding-top: 18px; }
+    #glist { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px !important; }
+    #glist > .strip, #glist > .rows, #glist > .dashed, #glist > .empty { grid-column: 1 / -1; }
+    .rows .row:hover { background: #f8fafc; }
 
-    /* Resumen bar muy compacto */
-    .resumen-bar { padding: 5px 12px; flex-wrap: nowrap; overflow-x: auto; gap: 0; }
-    .rb-item { padding-right: 10px; margin-right: 10px; }
-    .rb-label { font-size: 10px; }
-    .rb-val { font-size: 14px; }
+    /* Detalle */
+    .dbar { left: calc(232px + (100vw - 232px) / 2); width: min(560px, calc(100vw - 280px)); }
 
-    /* Main sin tanto padding */
-    main { padding: 6px 8px; }
-
-    /* Secciones muy apretadas */
-    .seccion { margin-bottom: 6px; border-radius: 8px; }
-    .sec-header { padding: 6px 10px; }
-    .sec-titulo { font-size: 15px; font-weight: 700; }
-    .sec-total { font-size: 15px; font-weight: 700; color: var(--text); }
-    .sec-chevron { font-size: 13px; }
-    .dot { width: 9px; height: 9px; }
-
-    /* Filas de items: SIN padding vertical, todo junto */
-    .item-row { grid-template-columns: minmax(0,1fr) 82px 92px 84px; }
-    .ic { padding: 5px 6px; font-size: 15px; }
-    .ic-cuotas { font-size: 12px; color: var(--text-soft); }
-    .ic-monto { font-size: 15px; font-weight: 700; }
-    .ic-fin { font-size: 12px; min-width: 0; padding: 2px 4px; color: var(--text-soft); white-space: nowrap; }
-
-    /* Badge pequeño */
-    .badge { font-size: 12px; padding: 2px 7px; border-radius: 8px; }
-
-    /* Botones de acción: mínimo 34px para que el dedo no falle el tap */
-    .btn-icon { font-size: 13px; padding: 8px 10px; min-width: 34px; min-height: 34px; }
-    .ic-acciones { gap: 2px; padding: 4px 6px; }
-    .btn-sm { font-size: 13px; padding: 7px 12px; min-height: 34px; }
-    .btn { font-size: 15px; padding: 8px 14px; min-height: 34px; }
-
-    /* Add row */
-    .add-row { padding: 5px 8px; gap: 4px; }
-    /* font-size 16px: por debajo de eso Safari/algunos Android hacen zoom automático al enfocar */
-    .add-row input, .add-row select { font-size: 16px; padding: 6px 8px; }
-
-    /* Inputs modales */
-    input[type="text"], input[type="number"], input[type="email"], input[type="password"], select { font-size: 16px; padding: 9px 11px; }
-
-    /* Resumen final */
-    .rf-grid { grid-template-columns: 1fr 1fr; }
-    .rf-celda:nth-child(2) { border-right: none; }
-    .rf-celda:nth-child(3) { grid-column: 1/-1; border-top: 1px solid var(--border); border-right: none; }
-    .rf-header { font-size: 14px; padding: 7px 12px; }
-    .rf-label { font-size: 10px; }
-    .rf-val { font-size: 23px; }
-    .rf-celda { padding: 8px 12px; }
-
-    /* Gráficos */
-    .grafico-titulo { font-size: 12px; }
-    .ley-item { font-size: 12px; }
-    .empty-msg { font-size: 14px; }
+    /* Ventanas emergentes centradas */
+    .overlay { align-items: center; }
+    .sheet { border-radius: 24px; max-width: 520px; max-height: 88vh; }
+    .sheet .grab { display: none; }
+    .sh-h { padding-top: 20px; }
+    #toast { bottom: 28px; margin-left: 116px; }
   }
 </style>
 </head>
 <body>
 
 <!-- ════════ LOGIN ════════ -->
-<div id="auth-screen" style="display:none">
+<div id="auth-screen">
+  <div class="auth-hero">
+    <h1>Mis Gastos</h1>
+    <p>Controlá tus gastos mes a mes</p>
+  </div>
   <div class="auth-card">
-    <div class="auth-title">Mis Gastos</div>
-    <div class="auth-sub">Ingresá con tu cuenta</div>
     <div id="auth-error" class="auth-error"></div>
-    <button class="btn btn-full" onclick="doLoginGoogle()" style="background:#fff;border:1px solid #dadce0;color:#3c4043;font-weight:500;justify-content:center;gap:10px;margin-bottom:16px;padding:10px;">
-      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px;height:20px;">
+    <button class="btn gho full" onclick="doLoginGoogle()" style="gap:10px;background:#fff;border:1px solid #dadce0;color:#3c4043;">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px;height:20px;" alt="">
       Continuar con Google
     </button>
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-      <hr style="flex:1;border:none;border-top:1px solid #e5e7eb;">
-      <span style="color:#9ca3af;font-size:12px;">o</span>
-      <hr style="flex:1;border:none;border-top:1px solid #e5e7eb;">
-    </div>
-    <div class="field">
-      <label>Email</label>
-      <input type="email" id="login-email" placeholder="tu@email.com" autocomplete="username">
-    </div>
-    <div class="field">
-      <label>Contraseña</label>
-      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
-    </div>
-    <button class="btn btn-primary btn-full" onclick="doLogin()">Entrar</button>
+    <div class="auth-or">o con tu email</div>
+    <div class="fld"><label for="login-email">Email</label>
+      <input type="email" id="login-email" placeholder="tu@email.com" autocomplete="username"></div>
+    <div class="fld"><label for="login-pass">Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn pri full" onclick="doLogin()">Entrar</button>
+    <div class="auth-ver">Mis Gastos · <span class="ver-txt"></span></div>
   </div>
 </div>
 
 <!-- ════════ APP ════════ -->
 <div id="app">
-
-  <header>
-    <span class="header-title">Mis Gastos<span id="version-badge">v7</span></span>
-    <div style="display:flex;gap:8px;align-items:center">
-      <button class="btn btn-ghost btn-sm" onclick="abrirCopiarMes()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Copiar mes ant.</button>
-      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Salir</button>
-    </div>
-  </header>
-
-  <div class="mes-strip">
-    <div class="mes-nav">
-      <button class="mes-btn" onclick="cambiarMes(-1)">‹</button>
-      <span class="mes-pill" id="mes-pill">—</span>
-      <button class="mes-btn" onclick="cambiarMes(1)">›</button>
-    </div>
-    <span class="mes-full" id="mes-full">—</span>
-    <div class="view-tabs" id="view-tabs">
-      <button class="view-tab" data-view="gastos" onclick="cambiarVista('gastos')">Gastos</button>
-      <button class="view-tab" data-view="dashboard" onclick="cambiarVista('dashboard')">Dashboard</button>
-    </div>
-  </div>
-
-  <div class="resumen-bar" id="resumen-bar">
-    <div class="rb-item">
-      <span class="rb-label">Total gastos</span>
-      <span class="rb-val" id="rb-total" style="color:var(--red)">$0</span>
-    </div>
-    <div class="rb-item">
-      <span class="rb-label">Cobrado</span>
-      <span class="rb-val" id="rb-cobrado" style="color:var(--green)">$0</span>
-    </div>
-    <div class="rb-item">
-      <span class="rb-label">Quedan</span>
-      <span class="rb-val" id="rb-quedan">$0</span>
-    </div>
-    <div class="rb-item">
-      <span class="rb-label">Pagado</span>
-      <span class="rb-val" id="rb-pagado" style="color:var(--green)">$0</span>
-    </div>
-    <div class="rb-item">
-      <span class="rb-label">Pendiente</span>
-      <span class="rb-val" id="rb-pendiente" style="color:var(--amber)">$0</span>
-    </div>
-  </div>
-
-  <main id="main"></main>
+  <div id="screen"></div>
 </div>
+
+<nav id="nav" style="display:none">
+  <div class="nav-in">
+    <button class="nv" data-act="tab" data-tab="inicio" id="nv-inicio"></button>
+    <button class="nv" data-act="tab" data-tab="gastos" id="nv-gastos"></button>
+    <button class="fab" data-act="add" aria-label="Agregar" id="nv-fab"></button>
+    <button class="nv" data-act="tab" data-tab="ingresos" id="nv-ingresos"></button>
+    <button class="nv" data-act="more" id="nv-more"></button>
+  </div>
+</nav>
+
+<div class="overlay" id="ov1"><div class="sheet" id="sh1"></div></div>
+<div class="overlay l2" id="ov2"><div class="sheet" id="sh2"></div></div>
 
 <div id="toast"></div>
+<div class="loading-wrap" id="loading"><div class="spinner"></div></div>
 
-<div class="loading-wrap" id="loading">
-  <div class="spinner"></div>
-  <span style="font-size:13px;color:var(--text-soft)">Cargando...</span>
-</div>
-
-<!-- Modal -->
-<div class="overlay" id="overlay" onclick="overlayClick(event)">
-  <div class="modal" id="modal">
-    <div class="modal-header">
-      <span id="m-titulo">—</span>
-      <button class="modal-close" onclick="cerrarModal()">×</button>
-    </div>
-    <div class="modal-body" id="m-body"></div>
-    <div class="modal-footer" id="m-footer"></div>
-  </div>
-</div>
-
-<!-- ════════════════════════════════════════════════════
-                     FIREBASE + LÓGICA
-════════════════════════════════════════════════════ -->
 <script type="module">
 
 import { initializeApp }
@@ -743,9 +390,6 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
 import { getFirestore, doc, getDoc, setDoc }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-/* ──────────────────────────────────────────────────────
-   🔧  REEMPLAZÁ ESTOS VALORES CON TU CONFIG DE FIREBASE
-   ────────────────────────────────────────────────────── */
 const firebaseConfig = {
   apiKey:            "AIzaSyDj9Q_KoIkQzpMxj_b96V-wqRPhWV2gYjs",
   authDomain:        "gastos-23772.firebaseapp.com",
@@ -754,7 +398,8 @@ const firebaseConfig = {
   messagingSenderId: "478136024549",
   appId:             "1:478136024549:web:d4420b22b6119c0543c30c"
 };
-/* ──────────────────────────────────────────────────── */
+
+const VER = "v13";
 
 const fapp = initializeApp(firebaseConfig);
 const auth = getAuth(fapp);
@@ -769,6 +414,7 @@ if ("serviceWorker" in navigator) {
 // ── Constantes ────────────────────────────────────────
 const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
                "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const MESES_NOMBRES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 
 const SECCIONES_BASE = () => [
   { id:"alquiler",  titulo:"Alquiler / Vivienda",  dot:"d-blue"   },
@@ -781,32 +427,128 @@ const SECCIONES_BASE = () => [
   { id:"otros",     titulo:"Otros / Extra",         dot:"d-amber"  },
 ].map(s => ({ ...s, items: [] }));
 
+const PALETTE = {
+  "d-blue":"#2563eb", "d-red":"#ef4444", "d-green":"#16a34a", "d-amber":"#f59e0b",
+  "d-purple":"#7c3aed", "d-pink":"#ec4899", "d-teal":"#0d9488",
+};
+
+const ICON_PATHS = {
+  home:   '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  bolt:   '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  card:   '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+  chat:   '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  coins:  '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  cart:   '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  car:    '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  heart:  '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  gift:   '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  phone:  '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  book:   '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+  plus:   '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  chevR:  '<path d="m9 18 6-6-6-6"/>',
+  chevL:  '<path d="m15 18-6-6 6-6"/>',
+  calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  gear:   '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  vdots:  '<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+  hdots:  '<circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/><circle cx="5" cy="12" r="1.2"/>',
+  x:      '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check:  '<path d="M20 6 9 17l-5-5"/>',
+  edit:   '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  trash:  '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  lock:   '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  clip:   '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  filter: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+  up:     '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  down:   '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+  clock:  '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  trend:  '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+};
+const CAT_ICONS = ["home","bolt","utensils","card","wallet","chat","coins","cart","car","heart","gift","phone","book","folder"];
+
+function I(name, size) {
+  const s = size || 20;
+  return `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`;
+}
+
 // ── Estado ────────────────────────────────────────────
 const S = {
   year:  new Date().getFullYear(),
   month: new Date().getMonth(),
   data:  null,
-  view:  localStorage.getItem("gastos-view") === "dashboard" ? "dashboard" : "gastos",
+  tab:   "inicio",
+  detail: null,
+  exp:   {},
+  f:     { q:"", estado:"todas", cat:"all", orden:"orig" },
 };
 
 let saveTimer = null;
 
+// ── Helpers ───────────────────────────────────────────
+function q(id)     { return document.getElementById(id); }
+function num(v)    { return parseFloat(v)||0; }
+function deep(o)   { return JSON.parse(JSON.stringify(o)); }
+function esc(s) {
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function ars(n) {
+  return "$" + (isNaN(n)?0:n).toLocaleString("es-AR", { minimumFractionDigits:0, maximumFractionDigits:2 });
+}
+function arsR(n) {
+  n = isNaN(n) ? 0 : n;
+  return (n<0?"-":"") + "$" + Math.round(Math.abs(n)).toLocaleString("es-AR");
+}
+function compact(n) {
+  const a = Math.abs(n);
+  if (a >= 1e6) return "$" + (n/1e6).toFixed(2).replace(".", ",") + " M";
+  if (a >= 1e3) return "$" + Math.round(n/1e3) + " mil";
+  return "$" + Math.round(n);
+}
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
+function darken(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = x => Math.round(x*(1-f));
+  return `rgb(${c((n>>16)&255)},${c((n>>8)&255)},${c(n&255)})`;
+}
+function toast(msg) {
+  const t = q("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function loading(show) { q("loading").classList.toggle("show", show); }
+const plural = (n, s, p) => `${n} ${n===1?s:p}`;
+
 // ── Auth ──────────────────────────────────────────────
+document.querySelectorAll(".ver-txt").forEach(e => e.textContent = VER);
+
 onAuthStateChanged(auth, u => {
   if (u) {
     q("auth-screen").style.display = "none";
-    q("app").style.cssText = "display:flex;flex-direction:column;";
+    q("app").style.display = "block";
     cargarMes();
   } else {
     q("auth-screen").style.display = "flex";
     q("app").style.display = "none";
+    q("nav").style.display = "none";
   }
 });
 
 window.doLogin = async () => {
-  const email = document.getElementById("login-email").value.trim();
-  const pass  = document.getElementById("login-pass").value;
-  const errEl = document.getElementById("auth-error");
+  const email = q("login-email").value.trim();
+  const pass  = q("login-pass").value;
+  const errEl = q("auth-error");
   errEl.style.display = "none";
   if (!email || !pass) {
     errEl.textContent = "Completá email y contraseña.";
@@ -820,20 +562,20 @@ window.doLogin = async () => {
     errEl.style.display = "block";
   }
 };
+q("login-pass").addEventListener("keydown", e => { if (e.key === "Enter") window.doLogin(); });
 
 window.doLoginGoogle = async () => {
-  const errEl = document.getElementById("auth-error");
+  const errEl = q("auth-error");
   errEl.style.display = "none";
   try {
-    const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
+    await signInWithPopup(auth, new GoogleAuthProvider());
   } catch(e) {
-    errEl.textContent = "No se pudo iniciar sesión con Google.";
+    errEl.textContent = NATIVE
+      ? "El ingreso con Google no funciona dentro de la app. Usá tu email y contraseña."
+      : "No se pudo iniciar sesión con Google.";
     errEl.style.display = "block";
   }
 };
-
-window.doLogout = () => signOut(auth);
 
 // ── Firestore ─────────────────────────────────────────
 function mesKey() {
@@ -849,1191 +591,1026 @@ async function cargarMes() {
       cobrado:   [],
       extras:    [],
     };
-    // compatibilidad: asegurar arrays
     if (!S.data.secciones) S.data.secciones = SECCIONES_BASE();
     if (!S.data.cobrado)   S.data.cobrado   = [];
     if (!S.data.extras)    S.data.extras    = [];
-    S.data.secciones.forEach(s => { if (!s.items) s.items = []; });
+    S.data.secciones.forEach(s => {
+      if (!s.items) s.items = [];
+      // Datos viejos: en secciones desplegables los items pasan a ser conceptos
+      if (esSeccionDesplegable(s) && s.items.length && !(s.cats && s.cats.length)) {
+        s.cats = s.items.map(it => ({ label: it.nombre, items: it.monto ? [{ nota:"", monto: num(it.monto) }] : [], pagado: !!it.pagado }));
+        s.items = [];
+      }
+    });
   } catch(e) {
     toast("Error al cargar datos");
-    S.data = { secciones: SECCIONES_BASE(), cobrado: [] };
+    S.data = { secciones: SECCIONES_BASE(), cobrado: [], extras: [] };
   }
   loading(false);
-  render();
+  S.exp = {};
+  render(true);
 }
 
-function guardar() {
+function guardar(silencioso) {
   if (!auth.currentUser) return;
-  setDoc(doc(db, "gastos", mesKey()), S.data)
-    .then(() => toast("Guardado"))
-    .catch(() => toast("Error al guardar"));
+  // deep() descarta los campos undefined, que Firestore rechaza
+  setDoc(doc(db, "gastos", mesKey()), deep(S.data))
+    .then(() => { if (!silencioso) toast("Guardado"); })
+    .catch(e => { console.error(e); toast("Error al guardar"); });
 }
 
 function guardarDebounced() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(guardar, 1000);
+  saveTimer = setTimeout(guardar, 800);
 }
 
-// Copiar mes anterior
+// ── Lógica de cuotas ──────────────────────────────────
 function avanzarCuota(cuotaStr) {
-  // Devuelve la cuota avanzada, o null si ya terminó
   if (!cuotaStr) return cuotaStr;
   const norm = cuotaStr.replace(/\s+de\s+/i, "/").replace("-", "/");
   const m = norm.match(/(\d+)\/(\d+)/);
   if (!m) return cuotaStr;
   const actual = parseInt(m[1]), total = parseInt(m[2]);
-  if (actual >= total) return null; // ya terminó
+  if (actual >= total) return null;
   const nueva = actual + 1;
-  // Mantener el formato original
   if (/\s+de\s+/i.test(cuotaStr)) return `${nueva} de ${total}`;
   return `${nueva}/${total}`;
 }
 
-window.abrirCopiarMes = () => {
-  abrirModal("Copiar mes anterior",
-    `<p style="color:var(--text-soft);font-size:14px;">
-      Se copiará la <strong>estructura y montos</strong> del mes anterior.<br>
-      Los estados de pago se resetearán a pendiente.<br>
-      Las cuotas avanzarán un mes. Los ítems ya finalizados no se copiarán.
-    </p>`,
-    async () => {
-      const pm = S.month === 0 ? 11 : S.month - 1;
-      const py = S.month === 0 ? S.year - 1 : S.year;
-      const key = `${py}-${String(pm+1).padStart(2,"0")}`;
-      cerrarModal();
-      loading(true);
-      try {
-        const snap = await getDoc(doc(db, "gastos", key));
-        if (snap.exists()) {
-          const prev = snap.data();
-          S.data.secciones = deep(prev.secciones).map(s => ({
-            ...s,
-            items: (s.items||[])
-              .map(it => {
-                const nuevaCuota = avanzarCuota(it.cuotas);
-                if (nuevaCuota === null) return null; // item finalizado, no copiar
-                return { ...it, pagado: false, cuotas: nuevaCuota };
-              })
-              .filter(it => it !== null)
-          }));
-          S.data.cobrado = deep(prev.cobrado||[]).map(c => ({ ...c, monto: 0 }));
-          guardar();
-          render();
-          toast("Mes copiado — cuotas actualizadas");
-        } else {
-          toast("No hay datos del mes anterior");
-        }
-      } catch(e) { toast("Error al copiar"); }
-      loading(false);
-    },
-    "Copiar", "btn-primary"
-  );
-};
-
-// ── Navegación ────────────────────────────────────────
-window.cambiarMes = (d) => {
-  S.month += d;
-  if (S.month > 11) { S.month = 0; S.year++; }
-  if (S.month <  0) { S.month = 11; S.year--; }
-  cargarMes();
-};
-
-window.cambiarVista = (v) => {
-  S.view = v;
-  localStorage.setItem("gastos-view", v);
-  render();
-};
-
-function syncViewTabs() {
-  document.querySelectorAll(".view-tab").forEach(b => {
-    b.classList.toggle("active", b.dataset.view === S.view);
-  });
-}
-
-// ── Render ────────────────────────────────────────────
-function render() {
-  // Header mes
-  const nom = MESES[S.month];
-  q("mes-pill").textContent = nom.slice(0,3).toUpperCase() + " " + S.year;
-  q("mes-full").textContent = nom + " " + S.year;
-
-  // Totales
-  let tot = 0, pag = 0, pend = 0;
-  S.data.secciones.forEach((s, si) => {
-    const esTar = esTarjetaSec((s.titulo||"").toLowerCase());
-    // items normales
-    // Las secciones de tarjeta NO se suman al total (ya están incluidas en Débito/Red Link)
-    (s.items||[]).forEach(it => {
-      const m = num(it.monto);
-      if (!esTar) {
-        tot += m;
-        if (it.pagado) pag += m; else pend += m;
-      }
-    });
-    // cats (Extras y Variables)
-    (s.cats||[]).forEach(cat => {
-      const m = (cat.items||[]).reduce((a,i) => a + num(i.monto), 0);
-      tot += m;
-      if (cat.pagado) pag += m; else pend += m;
-    });
-  });
-  const cob    = S.data.cobrado.reduce((a,c) => a + num(c.monto), 0);
-  const extraTot = (S.data.extras||[]).reduce((a,e) => a + (e.items||[]).reduce((b,i) => b + num(i.monto), 0), 0);
-  const totalIngresos = cob + extraTot;
-  const quedan = totalIngresos - tot;
-
-  q("rb-total").textContent    = ars(tot);
-  q("rb-cobrado").textContent  = ars(totalIngresos);
-  q("rb-quedan").textContent   = ars(quedan);
-  q("rb-pagado").textContent   = ars(pag);
-  q("rb-pendiente").textContent= ars(pend);
-  q("rb-quedan").style.color   = quedan >= 0 ? "var(--green)" : "var(--red)";
-
-  const main = q("main");
-  main.innerHTML = "";
-
-  if (S.view === "dashboard") {
-    const nom = MESES[S.month];
-    const tit = ce("div");
-    tit.className = "dash-titulo";
-    tit.textContent = "Dashboard — " + nom + " " + S.year;
-    main.appendChild(tit);
-
-    main.appendChild(buildResumen(tot, totalIngresos, quedan));
-    main.appendChild(buildGraficos(tot, totalIngresos, quedan, pag, pend));
-  } else {
-    // Secciones
-    S.data.secciones.forEach((sec, si) => {
-      main.appendChild(buildSeccion(sec, si));
-    });
-
-    // Botón nueva sección
-    const b = ce("button");
-    b.className = "btn btn-ghost btn-sm";
-    b.style.cssText = "margin-bottom:14px;";
-    b.textContent = "+ Nueva sección";
-    b.onclick = nuevaSeccion;
-    main.appendChild(b);
-
-    // Ingresos Extra
-    main.appendChild(buildExtras());
-
-    // Cobrado
-    main.appendChild(buildCobrado());
-  }
-
-  syncViewTabs();
-}
-
-function esSeccionDesplegable(sec) {
-  const t = (sec.titulo||"").toLowerCase();
-  return t.includes("extra") || t.includes("variable");
-}
-
-function buildSeccion(sec, si) {
-  const totSec = (sec.items||[]).reduce((a,it) => a + num(it.monto), 0)
-               + (sec.cats||[]).reduce((a,cat) => a + (cat.items||[]).reduce((b,i) => b + num(i.monto), 0), 0);
-  const wrap = ce("div");
-  wrap.className = "seccion";
-  wrap.dataset.si = si;
-
-  // header
-  const hdr = ce("div");
-  hdr.className = "sec-header";
-  hdr.innerHTML = `
-    <div class="sec-header-left">
-      <span class="dot ${sec.dot||'d-blue'}"></span>
-      <span class="sec-titulo">${esc(sec.titulo)}</span>
-    </div>
-    <div class="sec-header-right">
-      <span class="sec-total">${ars(totSec)}</span>
-      <button class="btn btn-ghost btn-icon btn-sm" title="Editar sección">${ICONS.edit()}</button>
-      <button class="btn btn-danger btn-icon btn-sm" title="Eliminar sección">${ICONS.trash()}</button>
-      <span class="sec-chevron">▼</span>
-    </div>
-  `;
-
-  hdr.addEventListener("click", e => {
-    if (e.target.closest("button")) return;
-    wrap.classList.toggle("collapsed");
-  });
-
-  hdr.querySelectorAll("button")[0].addEventListener("click", e => {
-    e.stopPropagation();
-    editarSeccion(si);
-  });
-
-  hdr.querySelectorAll("button")[1].addEventListener("click", e => {
-    e.stopPropagation();
-    eliminarSeccion(si);
-  });
-
-  wrap.appendChild(hdr);
-
-  // body
-  const body = ce("div");
-  body.className = "sec-body";
-
-  if (esSeccionDesplegable(sec)) {
-    // Modo categorías desplegables igual que Ingresos Extra
-    // sec.cats = [{label, items:[{nota,monto}], pagado}]
-    if (!sec.cats) sec.cats = [];
-
-    // Migrar items viejos como categorías si existen
-    if (sec.items && sec.items.length && !sec.cats.length) {
-      sec.items.forEach(it => {
-        sec.cats.push({ label: it.nombre, items: it.monto ? [{nota:"", monto: num(it.monto)}] : [], pagado: it.pagado||false });
-      });
-      sec.items = [];
-      guardarDebounced();
-    }
-
-    if (!sec.cats.length) {
-      const em = ce("div"); em.className = "empty-msg";
-      em.textContent = "Agregá categorías abajo ↓";
-      body.appendChild(em);
-    } else {
-      sec.cats.forEach((cat, ci) => {
-        const catTotal = (cat.items||[]).reduce((a,i) => a + num(i.monto), 0);
-        const catWrap = ce("div");
-        catWrap.style.cssText = "border-bottom:1px solid var(--border);";
-
-        const catHdr = ce("div");
-        catHdr.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#fafaf8;cursor:pointer;user-select:none;";
-        catHdr.innerHTML = `
-          <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;">
-            <span class="g-arrow" style="font-size:11px;color:var(--text-soft);">▶</span>
-            ${esc(cat.label)}
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:13px;font-weight:600;">${ars(catTotal)}</span>
-            <span class="badge ${cat.pagado ? 'badge-ok' : 'badge-no'}" style="font-size:11px;">
-              ${cat.pagado ? ICONS.check(11)+" Pagado" : ICONS.close(11)+" Pendiente"}
-            </span>
-            <button class="btn btn-ghost btn-icon btn-sm">${ICONS.edit()}</button>
-            <button class="btn btn-danger btn-icon btn-sm">${ICONS.close()}</button>
-          </div>
-        `;
-
-        const catBody = ce("div");
-        catBody.style.display = "none";
-
-        catHdr.addEventListener("click", e => {
-          if (e.target.closest("button")) return;
-          const open = catBody.style.display !== "none";
-          catBody.style.display = open ? "none" : "block";
-          catHdr.querySelector(".g-arrow").textContent = open ? "▶" : "▼";
-        });
-
-        catHdr.querySelector(".badge").addEventListener("click", e => {
-          e.stopPropagation();
-          S.data.secciones[si].cats[ci].pagado = !cat.pagado;
-          guardarDebounced(); render();
-        });
-
-        catHdr.querySelectorAll("button")[0].addEventListener("click", e => {
-          e.stopPropagation();
-          abrirModal("Editar categoría", `
-            <div class="field"><label>Nombre</label>
-              <input type="text" id="m-cl" value="${esc(cat.label)}">
-            </div>
-          `, () => {
-            S.data.secciones[si].cats[ci].label = q("m-cl").value.trim() || cat.label;
-            guardarDebounced(); cerrarModal(); render();
-          });
-        });
-
-        catHdr.querySelectorAll("button")[1].addEventListener("click", e => {
-          e.stopPropagation();
-          S.data.secciones[si].cats.splice(ci, 1);
-          guardarDebounced(); render();
-        });
-
-        catWrap.appendChild(catHdr);
-
-        // Sub-items
-        (cat.items||[]).forEach((it, ii) => {
-          const iRow = ce("div");
-          iRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:7px 12px 7px 32px;border-top:1px solid var(--border);font-size:13px;";
-          const finCat = calcFinCuota(it.cuotas);
-          const cpCat = [];
-          if (it.cuotas) cpCat.push(`<span class="ic-sub-cuota">${esc(it.cuotas)}</span>`);
-          if (finCat)    cpCat.push(`<span class="ic-sub-fin">fin: ${finCat}</span>`);
-          const cpHtml = cpCat.length ? `<div class="ic-sub" style="margin-top:2px;">${cpCat.join(' · ')}</div>` : "";
-          iRow.innerHTML = `
-            <div>
-              <span style="color:var(--text-soft);">${esc(it.nota || ("Cobro " + (ii+1)))}</span>
-              ${cpHtml}
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-weight:500;">${ars(num(it.monto))}</span>
-              <button class="btn btn-ghost btn-icon btn-sm">${ICONS.edit()}</button>
-              <button class="btn btn-danger btn-icon btn-sm">${ICONS.close()}</button>
-            </div>
-          `;
-          iRow.querySelectorAll("button")[0].addEventListener("click", () => {
-            abrirModal("Editar cobro", `
-              <div class="field"><label>Nota (opcional)</label>
-                <input type="text" id="m-in" value="${esc(it.nota||'')}">
-              </div>
-              <div class="field"><label>Cuotas (ej: 2/6)</label>
-                <input type="text" id="m-iq" value="${esc(it.cuotas||'')}">
-              </div>
-              <div class="field"><label>Monto ($)</label>
-                <input type="number" id="m-im" value="${it.monto||0}" min="0">
-              </div>
-            `, () => {
-              S.data.secciones[si].cats[ci].items[ii].nota   = q("m-in").value.trim();
-              S.data.secciones[si].cats[ci].items[ii].cuotas = q("m-iq").value.trim();
-              S.data.secciones[si].cats[ci].items[ii].monto  = parseFloat(q("m-im").value)||0;
-              guardarDebounced(); cerrarModal(); render();
-            });
-          });
-          iRow.querySelectorAll("button")[1].addEventListener("click", () => {
-            S.data.secciones[si].cats[ci].items.splice(ii, 1);
-            guardarDebounced(); render();
-          });
-          catBody.appendChild(iRow);
-        });
-
-        // Agregar monto dentro de categoría
-        const addI = ce("div");
-        addI.style.cssText = "display:flex;gap:6px;padding:7px 12px 7px 32px;border-top:1px dashed var(--border);background:#f9f9f7;flex-wrap:wrap;";
-        addI.innerHTML = `
-          <input type="text"   class="inp-nota"    placeholder="Nota (opcional)" style="flex:1;min-width:80px;padding:5px 8px;font-size:12px;">
-          <input type="text"   class="inp-cuotas2" placeholder="Cuotas (ej: 1/6)" style="width:100px;flex:0 0 100px;padding:5px 8px;font-size:12px;">
-          <input type="number" class="inp-imonto"  placeholder="Monto $" min="0" style="width:100px;flex:0 0 100px;padding:5px 8px;font-size:12px;">
-          <button class="btn btn-success btn-sm" style="font-size:12px;">+ Agregar</button>
-        `;
-        const iN = addI.querySelector(".inp-nota");
-        const iQ = addI.querySelector(".inp-cuotas2");
-        const iM = addI.querySelector(".inp-imonto");
-        const iB = addI.querySelector("button");
-        const addMonto = () => {
-          const monto = parseFloat(iM.value)||0;
-          if (!monto) { toast("Ingresá un monto"); return; }
-          if (!S.data.secciones[si].cats[ci].items) S.data.secciones[si].cats[ci].items = [];
-          S.data.secciones[si].cats[ci].items.push({ nota: iN.value.trim(), cuotas: iQ.value.trim(), monto });
-          guardarDebounced(); render();
-        };
-        iB.addEventListener("click", addMonto);
-        iM.addEventListener("keydown", ev => { if(ev.key==="Enter") addMonto(); });
-        catBody.appendChild(addI);
-
-        catWrap.appendChild(catBody);
-        body.appendChild(catWrap);
-      });
-    }
-
-    // Agregar nueva categoría
-    const addCat = ce("div");
-    addCat.className = "add-row";
-    addCat.innerHTML = `
-      <input type="text" class="inp-cat2" placeholder="Nueva categoría (ej: Nafta, Comida)" style="flex:1;">
-      <button class="btn btn-success btn-sm">+ Agregar categoría</button>
-    `;
-    const cI = addCat.querySelector(".inp-cat2");
-    const cB = addCat.querySelector("button");
-    const addCat2 = () => {
-      const label = cI.value.trim();
-      if (!label) { toast("Ingresá un nombre"); return; }
-      if (!S.data.secciones[si].cats) S.data.secciones[si].cats = [];
-      S.data.secciones[si].cats.push({ label, items:[], pagado: false });
-      guardarDebounced(); render();
-    };
-    cB.addEventListener("click", addCat2);
-    cI.addEventListener("keydown", ev => { if(ev.key==="Enter") addCat2(); });
-    body.appendChild(addCat);
-    // NO buildAddRow for desplegable sections - category add is enough
-
-  } else {
-    if (!sec.items || !sec.items.length) {
-      const em = ce("div"); em.className = "empty-msg";
-      em.textContent = "Sin items. Agregá uno abajo ↓";
-      body.appendChild(em);
-    } else {
-      sec.items.forEach((it, ii) => body.appendChild(buildItem(it, si, ii)));
-    }
-  }
-
-  if (!esSeccionDesplegable(sec)) {
-    body.appendChild(buildAddRow(si));
-  }
-  wrap.appendChild(body);
-  return wrap;
-}
-
-const MESES_NOMBRES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
-
 function calcFinCuota(cuotaStr) {
-  // Acepta "2/6", "2 de 6", "2-6"
   if (!cuotaStr) return "";
   const m = cuotaStr.replace(/\s+de\s+/i,"/").replace("-","/").match(/(\d+)\/(\d+)/);
   if (!m) return "";
   const actual = parseInt(m[1]), total = parseInt(m[2]);
   if (!actual || !total || actual > total) return "";
-  const restantes = total - actual;
-  const hoy = new Date(S.year, S.month, 1);
-  hoy.setMonth(hoy.getMonth() + restantes);
-  return MESES_NOMBRES[hoy.getMonth()] + " " + hoy.getFullYear();
+  const d = new Date(S.year, S.month, 1);
+  d.setMonth(d.getMonth() + (total - actual));
+  return MESES_NOMBRES[d.getMonth()] + " " + d.getFullYear();
 }
 
-function esTarjeta(si) {
-  return esTarjetaSec((S.data.secciones[si]?.titulo||"").toLowerCase());
+function cuotasHtml(cuotas) {
+  if (!cuotas) return "";
+  const fin = calcFinCuota(cuotas);
+  return `<span class="cu"><span class="a">${esc(cuotas)}</span>${fin ? ` · <span class="f">fin: ${fin}</span>` : ""}</span>`;
 }
+
+// ── Clasificación de secciones ────────────────────────
+function esTarjetaSec(t) {
+  return t.includes("tarjeta") || t.includes("naranja") || t.includes("visa") || t.includes("nativa") || t.includes("master") || t.includes("amex");
+}
+function esTar(sec)  { return esTarjetaSec((sec.titulo||"").toLowerCase()); }
+function esDeb(sec) {
+  const t = (sec.titulo||"").toLowerCase();
+  return t.includes("débito") || t.includes("debito") || t.includes("red link");
+}
+function esSeccionDesplegable(sec) {
+  const t = (sec.titulo||"").toLowerCase();
+  return t.includes("extra") || t.includes("variable");
+}
+function colOf(sec) { return PALETTE[sec.dot] || PALETTE["d-blue"]; }
+function iconOf(sec) {
+  if (sec.icon && ICON_PATHS[sec.icon]) return sec.icon;
+  const t = (sec.titulo||"").toLowerCase();
+  if (/alquiler|vivienda|casa|hogar/.test(t)) return "home";
+  if (/servicio|luz|gas|agua/.test(t)) return "bolt";
+  if (/extra|variable|comida|super/.test(t)) return "utensils";
+  if (/d[eé]bito|link|banco/.test(t)) return "card";
+  if (/tarjeta|visa|naranja|nativa|master|amex/.test(t)) return "card";
+  if (/mercado|pago|chat/.test(t)) return "chat";
+  if (/ingreso|cobr/.test(t)) return "coins";
+  return "folder";
+}
+function catTotal(cat) { return (cat.items||[]).reduce((a,i) => a + num(i.monto), 0); }
+// Un gasto/concepto se copia al mes siguiente salvo que tenga repite === false
+function repite(x) { return x.repite !== false; }
+// Un ingreso de la lista "Cobrado" cuenta si no está marcado explícitamente como por cobrar (datos viejos sin marca = cobrado)
+function cobrada(x) { return x.pagado !== false; }
+const repiteTag = x => repite(x) ? "" : `<span class="tag">${I("repeat",10)} No se repite</span>`;
 
 function getTarjetaTotal(nombre) {
-  if (!S.data.secciones) return null;
-  const n = nombre.trim().toLowerCase();
-  // Match exacto: el titulo de la seccion debe ser igual al nombre del item
-  const sec = S.data.secciones.find(s => (s.titulo||"").trim().toLowerCase() === n);
+  const n = String(nombre||"").trim().toLowerCase();
+  const sec = S.data.secciones.find(s => (s.titulo||"").trim().toLowerCase() === n && esTar(s));
   if (!sec) return null;
   return (sec.items||[]).reduce((a,i) => a + num(i.monto), 0);
 }
 
-function esTarjetaSec(t) {
-  return t.includes("tarjeta") || t.includes("naranja") || t.includes("visa") || t.includes("nativa") || t.includes("master") || t.includes("amex");
-}
-
-function buildItem(it, si, ii) {
-  const row = ce("div");
-  row.className = "item-row";
-  const fin = calcFinCuota(it.cuotas);
-  const esTar = esTarjeta(si);
-  // Auto-sum from tarjeta section if this item references one
-  const secTitulo = (S.data.secciones[si]?.titulo||"").toLowerCase();
-  const esDebitoSec = secTitulo.includes("débito") || secTitulo.includes("debito") || secTitulo.includes("red link");
-  if (esDebitoSec && it.nombre && !it.montoManual) {
-    const autoTotal = getTarjetaTotal(it.nombre);
-    if (autoTotal !== null && autoTotal !== num(it.monto)) {
-      // Auto-update the monto to match tarjeta total
-      S.data.secciones[si].items[ii].monto = autoTotal;
-      it = S.data.secciones[si].items[ii];
-    }
-  }
-  const subParts = [];
-  if (it.cuotas) subParts.push(`<span class="ic-sub-cuota">${esc(it.cuotas)}</span>`);
-  if (fin)       subParts.push(`<span class="ic-sub-fin">fin: ${fin}</span>`);
-  const subHtml = subParts.length ? `<div class="ic-sub">${subParts.join(' · ')}</div>` : "";
-
-  const esDebitoItem = (() => {
-    const t = (S.data.secciones[si]?.titulo||"").toLowerCase();
-    return t.includes("débito") || t.includes("debito") || t.includes("red link");
-  })();
-  const lockIcon = esDebitoItem
-    ? `<span title="${it.montoManual ? 'Monto manual (click para auto)' : 'Monto automático (click para manual)'}"
-         style="cursor:pointer;margin-left:4px;opacity:0.55;" class="lock-toggle">${it.montoManual ? ICONS.lock(12) : ICONS.unlock(12)}</span>`
-    : "";
-
-  const badgeHtml = esTar ? `<div class="ic ic-estado"></div>` : `
-    <div class="ic ic-estado">
-      <span class="badge ${it.pagado ? 'badge-ok' : 'badge-no'}">
-        ${it.pagado ? ICONS.check(11)+" Pagado" : ICONS.close(11)+" Pendiente"}
-      </span>
-    </div>`;
-
-  row.innerHTML = `
-    <div class="ic ic-nombre">${esc(it.nombre)}${subHtml}</div>
-    <div class="ic ic-monto">${ars(num(it.monto))}${lockIcon}</div>
-    ${badgeHtml}
-    <div class="ic-acciones">
-      <button class="btn btn-ghost btn-icon btn-sm" title="Editar">${ICONS.edit()}</button>
-      <button class="btn btn-danger btn-icon btn-sm" title="Eliminar">${ICONS.close()}</button>
-    </div>
-  `;
-
-  if (!esTar) {
-    row.querySelector(".badge").addEventListener("click", () => {
-      S.data.secciones[si].items[ii].pagado = !S.data.secciones[si].items[ii].pagado;
-      guardarDebounced();
-      render();
-    });
-  }
-
-  if (esDebitoItem) {
-    const lockBtn = row.querySelector(".lock-toggle");
-    if (lockBtn) {
-      lockBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (S.data.secciones[si].items[ii].montoManual) {
-          // Desactivar manual → volver a automático
-          delete S.data.secciones[si].items[ii].montoManual;
-          toast("Monto automático activado");
-        } else {
-          // Activar manual: abrir modal para ingresar valor
-          const valActual = num(S.data.secciones[si].items[ii].monto);
-          abrirModal("Monto manual", `
-            <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px;">
-              Ingresá el monto manualmente. Se usará este valor en lugar de la suma automática de la tarjeta.
-            </p>
-            <div class="field"><label>Monto ($)</label>
-              <input type="number" id="m-mm" value="${valActual}" min="0">
-            </div>
-          `, () => {
-            const v = parseFloat(q("m-mm").value)||0;
-            S.data.secciones[si].items[ii].monto = v;
-            S.data.secciones[si].items[ii].montoManual = true;
-            guardarDebounced(); cerrarModal(); render();
-            toast("Monto manual guardado");
-          });
-        }
-        if (!S.data.secciones[si].items[ii].montoManual) {
-          guardarDebounced(); render();
-        }
-      });
-    }
-  }
-
-  row.querySelectorAll("button")[0].addEventListener("click", () => editarItem(si, ii));
-  row.querySelectorAll("button")[1].addEventListener("click", () => {
-    S.data.secciones[si].items.splice(ii, 1);
-    guardarDebounced();
-    render();
-  });
-
-  return row;
-}
-
-function buildAddRow(si) {
-  const row = ce("div");
-  row.className = "add-row";
-  row.innerHTML = `
-    <input type="text"   class="inp-nombre" placeholder="Nombre del gasto" />
-    <input type="text"   class="inp-cuotas" placeholder="Cuota (ej: 2/6)" />
-    <input type="number" class="inp-monto"  placeholder="Monto $" min="0" />
-    <button class="btn btn-primary btn-sm">+ Agregar</button>
-  `;
-
-  const inN = row.querySelector(".inp-nombre");
-  const inC = row.querySelector(".inp-cuotas");
-  const inM = row.querySelector(".inp-monto");
-  const btn = row.querySelector("button");
-
-  const agregar = () => {
-    const nombre = inN.value.trim();
-    if (!nombre) { toast("Ingresá un nombre"); return; }
-    S.data.secciones[si].items.push({
-      nombre,
-      cuotas: inC.value.trim(),
-      monto:  parseFloat(inM.value) || 0,
-      pagado: false,
-    });
-    guardarDebounced();
-    render();
-    setTimeout(() => {
-      const rows = document.querySelectorAll(".add-row");
-      // buscar la del si correcto
-      const secEl = document.querySelector(`.seccion[data-si="${si}"]`);
-      if (secEl) secEl.querySelector(".inp-nombre")?.focus();
-    }, 40);
-  };
-
-  btn.addEventListener("click", agregar);
-  [inN, inM].forEach(el => el.addEventListener("keydown", e => { if(e.key==="Enter") agregar(); }));
-
-  return row;
-}
-
-function buildExtras() {
-  if (!S.data.extras) S.data.extras = [];
-  const totExtra = S.data.extras.reduce((a,e) => a + (e.items||[]).reduce((b,i) => b + num(i.monto), 0), 0);
-
-  const wrap = ce("div");
-  wrap.className = "seccion";
-
-  // Header principal
-  const hdr = ce("div");
-  hdr.className = "sec-header";
-  hdr.innerHTML = `
-    <div class="sec-header-left">
-      <span class="dot d-amber"></span>
-      <span class="sec-titulo">${ICONS.wallet(14)} Ingresos Extra</span>
-    </div>
-    <div class="sec-header-right">
-      <span class="sec-total" style="color:var(--green)">${ars(totExtra)}</span>
-      <span class="sec-chevron">▼</span>
-    </div>
-  `;
-  hdr.addEventListener("click", () => wrap.classList.toggle("collapsed"));
-  wrap.appendChild(hdr);
-
-  const body = ce("div");
-  body.className = "sec-body";
-
-  if (!S.data.extras.length) {
-    const em = ce("div");
-    em.className = "empty-msg";
-    em.textContent = "Agregá categorías de ingresos extra ↓";
-    body.appendChild(em);
-  } else {
-    S.data.extras.forEach((e, ei) => {
-      const subTotal = (e.items||[]).reduce((a,i) => a + num(i.monto), 0);
-
-      // Sub-sección por categoría
-      const subWrap = ce("div");
-      subWrap.style.cssText = "border-bottom:1px solid var(--border);";
-
-      // Header de categoría
-      const subHdr = ce("div");
-      subHdr.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#fafaf8;cursor:pointer;user-select:none;";
-      subHdr.innerHTML = `
-        <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;">
-          <span style="font-size:11px;color:var(--text-soft);">▶</span>
-          ${esc(e.label)}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="color:var(--green);font-weight:600;font-size:13px;">${ars(subTotal)}</span>
-          <button class="btn btn-ghost btn-icon btn-sm" title="Editar categoría">${ICONS.edit()}</button>
-          <button class="btn btn-danger btn-icon btn-sm" title="Eliminar categoría">${ICONS.close()}</button>
-        </div>
-      `;
-
-      const subBody = ce("div");
-      subBody.style.display = "none";
-
-      const arrow = subHdr.querySelector("span");
-      subHdr.addEventListener("click", e => {
-        if (e.target.closest("button")) return;
-        const open = subBody.style.display !== "none";
-        subBody.style.display = open ? "none" : "block";
-        arrow.textContent = open ? "▶" : "▼";
-      });
-
-      // Editar / eliminar categoría
-      subHdr.querySelectorAll("button")[0].addEventListener("click", ev => {
-        ev.stopPropagation();
-        abrirModal("Editar categoría", `
-          <div class="field"><label>Nombre</label>
-            <input type="text" id="m-el" value="${esc(e.label)}">
-          </div>
-        `, () => {
-          S.data.extras[ei].label = q("m-el").value.trim() || S.data.extras[ei].label;
-          guardarDebounced(); cerrarModal(); render();
-        });
-      });
-      subHdr.querySelectorAll("button")[1].addEventListener("click", ev => {
-        ev.stopPropagation();
-        abrirModal("Eliminar categoría",
-          `<p style="color:var(--text-soft)">¿Eliminar "<strong>${esc(e.label)}</strong>" y todos sus montos?</p>`,
-          () => { S.data.extras.splice(ei,1); guardarDebounced(); cerrarModal(); render(); },
-          "Eliminar", "btn-danger"
-        );
-      });
-
-      subWrap.appendChild(subHdr);
-
-      // Items de la categoría
-      (e.items||[]).forEach((it, ii) => {
-        const iRow = ce("div");
-        iRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:7px 12px 7px 32px;border-top:1px solid var(--border);font-size:13px;";
-        const finExtra = calcFinCuota(it.cuotas);
-        const cuotasParts = [];
-        if (it.cuotas) cuotasParts.push(`<span class="ic-sub-cuota">${esc(it.cuotas)}</span>`);
-        if (finExtra)  cuotasParts.push(`<span class="ic-sub-fin">fin: ${finExtra}</span>`);
-        const cuotasHtml = cuotasParts.length ? `<div class="ic-sub" style="margin-top:2px;">${cuotasParts.join(' · ')}</div>` : "";
-        iRow.innerHTML = `
-          <div>
-            <span style="color:var(--text-soft);">${esc(it.nota||("Cobro " + (ii+1)))}</span>
-            ${cuotasHtml}
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="color:var(--green);font-weight:500;">${ars(num(it.monto))}</span>
-            <span class="badge ${it.pagado ? 'badge-ok' : 'badge-no'}" style="cursor:pointer;">
-              ${it.pagado ? ICONS.check(11)+" Pagado" : ICONS.close(11)+" Pendiente"}
-            </span>
-            <button class="btn btn-ghost btn-icon btn-sm">${ICONS.edit()}</button>
-            <button class="btn btn-danger btn-icon btn-sm">${ICONS.close()}</button>
-          </div>
-        `;
-        iRow.querySelector(".badge").addEventListener("click", () => {
-          S.data.extras[ei].items[ii].pagado = !S.data.extras[ei].items[ii].pagado;
-          guardarDebounced(); render();
-        });
-        iRow.querySelectorAll("button")[0].addEventListener("click", () => {
-          abrirModal("Editar cobro", `
-            <div class="field"><label>Nota (opcional)</label>
-              <input type="text" id="m-in" value="${esc(it.nota||'')}">
-            </div>
-            <div class="field"><label>Cuotas (ej: 2/6)</label>
-              <input type="text" id="m-iq" value="${esc(it.cuotas||'')}">
-            </div>
-            <div class="field"><label>Monto ($)</label>
-              <input type="number" id="m-im" value="${it.monto||0}" min="0">
-            </div>
-            <div class="field"><label>Estado</label>
-              <select id="m-ip">
-                <option value="0" ${!it.pagado?'selected':''}>✗ Pendiente</option>
-                <option value="1" ${it.pagado?'selected':''}>✓ Pagado</option>
-              </select>
-            </div>
-          `, () => {
-            S.data.extras[ei].items[ii].nota   = q("m-in").value.trim();
-            S.data.extras[ei].items[ii].cuotas = q("m-iq").value.trim();
-            S.data.extras[ei].items[ii].monto  = parseFloat(q("m-im").value)||0;
-            S.data.extras[ei].items[ii].pagado = q("m-ip").value === "1";
-            guardarDebounced(); cerrarModal(); render();
-          });
-        });
-        iRow.querySelectorAll("button")[1].addEventListener("click", () => {
-          S.data.extras[ei].items.splice(ii,1);
-          guardarDebounced(); render();
-        });
-        subBody.appendChild(iRow);
-      });
-
-      // Agregar cobro dentro de la categoría
-      const addItem = ce("div");
-      addItem.style.cssText = "display:flex;gap:6px;padding:7px 12px 7px 32px;border-top:1px dashed var(--border);background:#f9f9f7;flex-wrap:wrap;";
-      addItem.innerHTML = `
-        <input type="text"   class="inp-nota"   placeholder="Nota (opcional)" style="flex:1;min-width:80px;padding:5px 8px;font-size:12px;">
-        <input type="text"   class="inp-cuotas" placeholder="Cuotas (ej: 1/6)" style="width:100px;flex:0 0 100px;padding:5px 8px;font-size:12px;">
-        <input type="number" class="inp-imonto"  placeholder="Monto $" min="0" style="width:100px;flex:0 0 100px;padding:5px 8px;font-size:12px;">
-        <button class="btn btn-success btn-sm" style="font-size:12px;">+ Agregar</button>
-      `;
-      const iN = addItem.querySelector(".inp-nota");
-      const iQ = addItem.querySelector(".inp-cuotas");
-      const iM = addItem.querySelector(".inp-imonto");
-      const iB = addItem.querySelector("button");
-      const addCobro = () => {
-        const monto = parseFloat(iM.value)||0;
-        if (!monto) { toast("Ingresá un monto"); return; }
-        if (!S.data.extras[ei].items) S.data.extras[ei].items = [];
-        S.data.extras[ei].items.push({ nota: iN.value.trim(), cuotas: iQ.value.trim(), monto });
-        guardarDebounced(); render();
-      };
-      iB.addEventListener("click", addCobro);
-      iM.addEventListener("keydown", ev => { if(ev.key==="Enter") addCobro(); });
-      subBody.appendChild(addItem);
-
-      subWrap.appendChild(subBody);
-      body.appendChild(subWrap);
-    });
-  }
-
-  // Agregar nueva categoría
-  const addCat = ce("div");
-  addCat.className = "add-row";
-  addCat.innerHTML = `
-    <input type="text" class="inp-cat" placeholder="Nueva categoría (ej: Arreglos, Aye)" style="flex:1;">
-    <button class="btn btn-success btn-sm">+ Agregar categoría</button>
-  `;
-  const cI = addCat.querySelector(".inp-cat");
-  const cB = addCat.querySelector("button");
-  const addCategoria = () => {
-    const label = cI.value.trim();
-    if (!label) { toast("Ingresá un nombre"); return; }
-    S.data.extras.push({ label, items:[] });
-    guardarDebounced(); render();
-  };
-  cB.addEventListener("click", addCategoria);
-  cI.addEventListener("keydown", ev => { if(ev.key==="Enter") addCategoria(); });
-
-  body.appendChild(addCat);
-  wrap.appendChild(body);
-  return wrap;
-}
-
-
-function buildCobrado() {
-  const totCob = S.data.cobrado.reduce((a,c) => a + num(c.monto), 0);
-  const wrap = ce("div");
-  wrap.className = "seccion";
-
-  const hdr = ce("div");
-  hdr.className = "sec-header";
-  hdr.innerHTML = `
-    <div class="sec-header-left">
-      <span class="dot d-green"></span>
-      <span class="sec-titulo">Cobrado / Ingresos</span>
-    </div>
-    <div class="sec-header-right">
-      <span class="sec-total" style="color:var(--green)">${ars(totCob)}</span>
-      <span class="sec-chevron">▼</span>
-    </div>
-  `;
-  hdr.addEventListener("click", () => wrap.classList.toggle("collapsed"));
-  wrap.appendChild(hdr);
-
-  const body = ce("div");
-  body.className = "sec-body";
-
-  if (!S.data.cobrado.length) {
-    const em = ce("div");
-    em.className = "empty-msg";
-    em.textContent = "Agregá lo que cobrás este mes ↓";
-    body.appendChild(em);
-  } else {
-    S.data.cobrado.forEach((c, ci) => {
-      const row = ce("div");
-      row.className = "item-row";
-      row.innerHTML = `
-        <div class="ic ic-nombre">${esc(c.label)}</div>
-        <div class="ic ic-monto cobrado-val">${ars(num(c.monto))}</div>
-        <div class="ic ic-estado"></div>
-        <div class="ic-acciones">
-          <button class="btn btn-ghost btn-icon btn-sm">${ICONS.edit()}</button>
-          <button class="btn btn-danger btn-icon btn-sm">${ICONS.close()}</button>
-        </div>
-      `;
-      row.querySelectorAll("button")[0].addEventListener("click", () => editarCobrado(ci));
-      row.querySelectorAll("button")[1].addEventListener("click", () => {
-        S.data.cobrado.splice(ci, 1);
-        guardarDebounced();
-        render();
-      });
-      body.appendChild(row);
-    });
-  }
-
-  // Add cobrado
-  const addRow = ce("div");
-  addRow.className = "add-row";
-  addRow.innerHTML = `
-    <input type="text"   class="inp-c-label"  placeholder="Descripción (ej: Sueldo, Anses)" />
-    <input type="number" class="inp-c-monto"  placeholder="Monto $" min="0" />
-    <button class="btn btn-success btn-sm">+ Agregar</button>
-  `;
-
-  const inL = addRow.querySelector(".inp-c-label");
-  const inM = addRow.querySelector(".inp-c-monto");
-  const btn = addRow.querySelector("button");
-
-  const agr = () => {
-    const label = inL.value.trim();
-    if (!label) { toast("Ingresá una descripción"); return; }
-    S.data.cobrado.push({ label, monto: parseFloat(inM.value)||0 });
-    guardarDebounced();
-    render();
-  };
-  btn.addEventListener("click", agr);
-  inM.addEventListener("keydown", e => { if(e.key==="Enter") agr(); });
-
-  body.appendChild(addRow);
-  wrap.appendChild(body);
-  return wrap;
-}
-
-function buildGraficos(tot, totalIngresos, quedan, pag, pend) {
-  const wrap = ce("div");
-  const COLORES = ["#2563eb","#dc2626","#16a34a","#d97706","#7c3aed","#0891b2","#db2777","#65a30d","#ea580c","#6366f1"];
-  const dpr = window.devicePixelRatio || 1;
-  const SZ = 180;
-
-  function drawDona(canvas, slices) {
-    const ctx = canvas.getContext("2d");
-    const W = canvas.width/dpr, H = canvas.height/dpr;
-    const cx = W/2, cy = H/2, r = Math.min(W,H)/2 - 6, ri = r * 0.52;
-    ctx.clearRect(0,0,W*dpr,H*dpr);
-    const total = slices.reduce((a,s) => a + s.val, 0);
-    if (!total) return;
-    let ang = -Math.PI/2;
-    slices.forEach(s => {
-      const sweep = (s.val/total)*2*Math.PI;
-      ctx.beginPath(); ctx.moveTo(cx,cy);
-      ctx.arc(cx,cy,r,ang,ang+sweep); ctx.closePath();
-      ctx.fillStyle = s.color; ctx.fill();
-      ang += sweep;
-    });
-    ctx.beginPath(); ctx.arc(cx,cy,ri,0,2*Math.PI);
-    ctx.fillStyle = "white"; ctx.fill();
-  }
-
-  function drawBarras(canvas, items) {
-    const ctx = canvas.getContext("2d");
-    const W = canvas.width/dpr;
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    const max = Math.max(...items.map(i => i.val), 1);
-    const barH = 28, gap = 14;
-    items.forEach((it, i) => {
-      const y = i*(barH+gap);
-      const w = (it.val/max)*W;
-      ctx.fillStyle = "#f1f5f9";
-      ctx.beginPath(); ctx.roundRect(0,y,W,barH,6); ctx.fill();
-      if (w > 0) {
-        ctx.fillStyle = it.color;
-        ctx.beginPath(); ctx.roundRect(0,y,w,barH,6); ctx.fill();
+// Los items de Débito que coinciden con una tarjeta toman su total (salvo monto manual)
+function syncDebito() {
+  S.data.secciones.forEach(s => {
+    if (!esDeb(s)) return;
+    (s.items||[]).forEach(it => {
+      if (it.nombre && !it.montoManual) {
+        const t = getTarjetaTotal(it.nombre);
+        if (t !== null && t !== num(it.monto)) it.monto = t;
       }
     });
-  }
-
-  function makeCanvas(w, h) {
-    const c = ce("canvas");
-    c.width = w*dpr; c.height = h*dpr;
-    c.style.width = w+"px"; c.style.height = h+"px";
-    c.getContext("2d").scale(dpr,dpr);
-    return c;
-  }
-
-  // ── Gráfico 1: Dona gastos por sección ──
-  const secSlices = [];
-  S.data.secciones.forEach((s, si) => {
-    if (esTarjetaSec((s.titulo||"").toLowerCase())) return;
-    let t = (s.items||[]).reduce((a,it) => a+num(it.monto),0)
-          + (s.cats||[]).reduce((a,cat) => a+(cat.items||[]).reduce((b,i) => b+num(i.monto),0),0);
-    if (t > 0) secSlices.push({ label: s.titulo, val: t, color: COLORES[si%COLORES.length] });
   });
+}
 
-  if (secSlices.length) {
-    const card1 = ce("div"); card1.className = "grafico-card";
-    card1.innerHTML = `<div class="grafico-titulo">Gastos por sección</div>`;
-    const cw1 = ce("div"); cw1.className = "grafico-canvas-wrap";
-    const c1 = makeCanvas(SZ, SZ);
-    cw1.appendChild(c1); card1.appendChild(cw1);
-    const ley1 = ce("div"); ley1.className = "grafico-leyenda";
-    const totSl = secSlices.reduce((a,s)=>a+s.val,0);
-    secSlices.forEach(s => {
-      const pct = totSl ? Math.round(s.val/totSl*100) : 0;
-      const li = ce("div"); li.className = "ley-item";
-      li.innerHTML = `<span class="ley-dot" style="background:${s.color}"></span>${esc(s.label)}<span class="ley-val">${pct}%</span>`;
-      ley1.appendChild(li);
+function secStats(sec) {
+  const tar = esTar(sec), desp = esSeccionDesplegable(sec);
+  let itemsSum = 0, catsSum = 0, pagN = 0, penN = 0, pagM = 0, penM = 0, count = 0;
+  (sec.items||[]).forEach(it => {
+    const m = num(it.monto); itemsSum += m; count++;
+    if (!tar) { if (it.pagado) { pagN++; pagM += m; } else { penN++; penM += m; } }
+  });
+  (sec.cats||[]).forEach(c => {
+    const m = catTotal(c); catsSum += m; count++;
+    if (c.pagado) { pagN++; pagM += m; } else { penN++; penM += m; }
+  });
+  return { tar, desp, itemsSum, catsSum, total: itemsSum + catsSum,
+           contrib: (tar ? 0 : itemsSum) + catsSum, pagN, penN, pagM, penM, count };
+}
+
+function calc() {
+  syncDebito();
+  let tot = 0, pag = 0, pend = 0;
+  const slices = [];
+  S.data.secciones.forEach(s => {
+    const st = secStats(s);
+    tot += st.contrib; pag += st.pagM; pend += st.penM;
+    if (st.contrib > 0) slices.push({ label: s.titulo, val: st.contrib, color: colOf(s) });
+  });
+  // Ingresos: solo suman los marcados como cobrados (la plata que todavía no tenés queda "por cobrar")
+  let cob = 0, cobPend = 0, extraTot = 0, extraPend = 0;
+  S.data.cobrado.forEach(c => { if (cobrada(c)) cob += num(c.monto); else cobPend += num(c.monto); });
+  (S.data.extras||[]).forEach(e => (e.items||[]).forEach(i => { if (i.pagado) extraTot += num(i.monto); else extraPend += num(i.monto); }));
+  const ing = cob + extraTot;
+  return { tot, pag, pend, slices, cob, extraTot, ing, porCobrar: cobPend + extraPend, quedan: ing - tot };
+}
+
+// ── Render ────────────────────────────────────────────
+let CALC = null;
+
+function render(toTop) {
+  if (!S.data) return;
+  const y = window.scrollY;
+  CALC = calc();
+  const sec = S.detail !== null ? S.data.secciones[S.detail] : null;
+  if (S.detail !== null && !sec) S.detail = null;
+
+  let html;
+  if (S.detail !== null) html = vDetalle(S.detail);
+  else if (S.tab === "gastos") html = vGastos(CALC);
+  else if (S.tab === "ingresos") html = vIngresos(CALC);
+  else html = vInicio(CALC);
+
+  q("screen").innerHTML = html;
+  const inDetail = S.detail !== null;
+  q("nav").style.display = inDetail ? "none" : "block";
+  document.querySelectorAll(".nv").forEach(b => b.classList.toggle("on", !inDetail && b.dataset.tab === S.tab));
+  window.scrollTo(0, toTop ? 0 : y);
+  setBars(S.detail === null && S.tab === "gastos");
+}
+
+// ── App Android (Capacitor): barra de estado y botón atrás ──
+const CAP = window.Capacitor;
+const NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+let barsLight = null;
+function setBars(light) {
+  if (!NATIVE || barsLight === light) return;
+  barsLight = light;
+  try { CAP.registerPlugin("SystemBars").setStyle({ style: light ? "LIGHT" : "DARK" }); } catch(e) {}
+}
+if (NATIVE) {
+  try {
+    const AppPlugin = CAP.registerPlugin("App");
+    AppPlugin.addListener("backButton", () => {
+      if (q("ov2").classList.contains("open")) return closeSheet(2);
+      if (q("ov1").classList.contains("open")) return closeSheet(1);
+      if (S.detail !== null) return A.back();
+      if (S.tab !== "inicio") return A.tab({ tab: "inicio" });
+      AppPlugin.exitApp();
     });
-    card1.appendChild(ley1);
-    wrap.appendChild(card1);
-    requestAnimationFrame(() => drawDona(c1, secSlices));
-  }
+  } catch(e) {}
+}
 
-  // ── Gráfico 2: Barras cobrado vs gastos ──
-  const W2 = Math.min(360, window.innerWidth - 60);
-  const barH2 = 28, gap2 = 14;
-  const barItems = [
-    { label: "Cobrado", val: totalIngresos, color: "#16a34a" },
-    { label: "Gastos",  val: tot,           color: "#dc2626" },
-    { label: quedan >= 0 ? "Sobrante" : "Déficit", val: Math.abs(quedan), color: quedan >= 0 ? "#2563eb" : "#f97316" },
+function monthNav(light) {
+  return `<div class="mnav">
+    <button class="ib ${light?'dark':''}" data-act="mes" data-d="-1" aria-label="Mes anterior">${I("chevL")}</button>
+    <button class="mpill" data-act="mespick">${MESES[S.month]} ${S.year}</button>
+    <button class="ib ${light?'dark':''}" data-act="mes" data-d="1" aria-label="Mes siguiente">${I("chevR")}</button>
+    <button class="ib ${light?'dark':''}" data-act="mespick" aria-label="Elegir mes">${I("calendar")}</button>
+  </div>`;
+}
+
+function chipHtml(pagado, attrs, labels) {
+  const L = labels || ["Pagado", "Pendiente"];
+  return `<button class="chip ${pagado?'ok':'no'}" ${attrs||""}>${I(pagado?"check":"x", 12)} ${pagado?L[0]:L[1]}</button>`;
+}
+const LBL_ING = ["Cobrado", "Por cobrar"];
+
+// ---------- INICIO ----------
+function donut(slices) {
+  const total = slices.reduce((a,s) => a + s.val, 0);
+  const r = 15.9155;
+  let cum = 0;
+  const segs = slices.map(s => {
+    const p = s.val / total * 100;
+    const seg = `<circle cx="21" cy="21" r="${r}" fill="none" stroke="${s.color}" stroke-width="6" stroke-dasharray="${p.toFixed(3)} ${(100-p).toFixed(3)}" stroke-dashoffset="${(25-cum).toFixed(3)}"/>`;
+    cum += p;
+    return seg;
+  }).join("");
+  return `<svg viewBox="0 0 42 42" class="donut" role="img" aria-label="Gastos por categoría">
+    <circle cx="21" cy="21" r="${r}" fill="none" stroke="#eef2f9" stroke-width="6"/>${segs}
+    <text x="21" y="20" font-size="3" font-weight="600" style="fill:#64748b">Total</text>
+    <text x="21" y="24.6" font-size="4" font-weight="700">${compact(total)}</text>
+  </svg>`;
+}
+
+function vInicio(c) {
+  const tiles = [
+    { l:"Gastos",     v:c.tot,    col:"#ef4444", ic:"up", go:"gastos" },
+    { l:"Ingresos",   v:c.ing,    col:"#16a34a", ic:"down", go:"ingresos", sub: c.porCobrar > 0 ? `+ ${arsR(c.porCobrar)} por cobrar` : "" },
+    { l:"Diferencia", v:c.quedan, col:c.quedan >= 0 ? "#2563eb" : "#ef4444", ic:"wallet" },
+    { l:"Pendiente",  v:c.pend,   col:"#f59e0b", ic:"clock" },
   ];
-  const card2 = ce("div"); card2.className = "grafico-card";
-  card2.innerHTML = `<div class="grafico-titulo">Cobrado vs Gastos</div>`;
-  const cw2 = ce("div"); cw2.className = "grafico-canvas-wrap";
-  const c2 = makeCanvas(W2, barItems.length*(barH2+gap2)-gap2);
-  cw2.appendChild(c2); card2.appendChild(cw2);
-  const ley2 = ce("div"); ley2.className = "grafico-leyenda";
-  barItems.forEach(it => {
-    const li = ce("div"); li.className = "ley-item";
-    li.innerHTML = `<span class="ley-dot" style="background:${it.color}"></span>${it.label}<span class="ley-val">${ars(it.val)}</span>`;
-    ley2.appendChild(li);
-  });
-  card2.appendChild(ley2);
-  wrap.appendChild(card2);
-  requestAnimationFrame(() => drawBarras(c2, barItems));
+  const tilesHtml = tiles.map(t => `
+    <div class="tile ${t.go ? "tile-link" : ""}" ${t.go ? `data-act="tab" data-tab="${t.go}"` : ""}>
+      <div class="tile-h"><span class="t-ico" style="background:${rgba(t.col,.13)};color:${t.col}">${I(t.ic,16)}</span><small>${t.l}</small></div>
+      <b style="color:${t.col}">${arsR(t.v)}</b>
+      ${t.sub ? `<small style="display:block;margin-top:2px;font-size:11px">${t.sub}</small>` : ""}
+    </div>`).join("");
 
-  // ── Gráfico 3: Dona pagado vs pendiente ──
-  if (pag + pend > 0) {
-    const slices3 = [
-      { label: "Pagado",    val: pag,  color: "#16a34a" },
-      { label: "Pendiente", val: pend, color: "#f97316" },
-    ].filter(s => s.val > 0);
-    const card3 = ce("div"); card3.className = "grafico-card";
-    card3.innerHTML = `<div class="grafico-titulo">Pagado vs Pendiente</div>`;
-    const cw3 = ce("div"); cw3.className = "grafico-canvas-wrap";
-    const c3 = makeCanvas(SZ, SZ);
-    cw3.appendChild(c3); card3.appendChild(cw3);
-    const ley3 = ce("div"); ley3.className = "grafico-leyenda";
-    slices3.forEach(s => {
-      const pct = (pag+pend) ? Math.round(s.val/(pag+pend)*100) : 0;
-      const li = ce("div"); li.className = "ley-item";
-      li.innerHTML = `<span class="ley-dot" style="background:${s.color}"></span>${s.label}<span class="ley-val">${ars(s.val)} (${pct}%)</span>`;
-      ley3.appendChild(li);
-    });
-    card3.appendChild(ley3);
-    wrap.appendChild(card3);
-    requestAnimationFrame(() => drawDona(c3, slices3));
+  // Donut: top 5 + "Otras"
+  const sorted = c.slices.slice().sort((a,b) => b.val - a.val);
+  let sl = sorted.slice(0, 5);
+  if (sorted.length > 5) sl.push({ label:"Otras", val: sorted.slice(5).reduce((a,s) => a + s.val, 0), color:"#94a3b8" });
+  const tt = sl.reduce((a,s) => a + s.val, 0);
+  const catCard = tt > 0 ? `
+    <div class="donut-wrap">
+      ${donut(sl)}
+      <div class="legend">${sl.map(s => `<div class="lg"><i style="background:${s.color}"></i><span>${esc(s.label)}</span><b>${Math.round(s.val/tt*100)}%</b></div>`).join("")}</div>
+    </div>` : `<div class="empty">Todavía no cargaste gastos este mes.</div>`;
+
+  const pt = c.pag + c.pend;
+  const pp = pt ? Math.round(c.pag / pt * 100) : 0;
+  const pvCard = pt > 0 ? `
+    <div class="pbar">
+      ${c.pag > 0 ? `<div style="width:${c.pag/pt*100}%;background:#16a34a">${pp}%</div>` : ""}
+      ${c.pend > 0 ? `<div style="width:${c.pend/pt*100}%;background:#f59e0b">${100-pp}%</div>` : ""}
+    </div>
+    <div class="pstats">
+      <div><small><i style="background:#16a34a"></i>Pagado</small><b style="color:#16a34a">${arsR(c.pag)}</b></div>
+      <div><small><i style="background:#f59e0b"></i>Pendiente</small><b style="color:#d97706">${arsR(c.pend)}</b></div>
+    </div>` : `<div class="empty">Sin datos para mostrar.</div>`;
+
+  const vacio = (c.tot === 0 && c.ing === 0 && !c.porCobrar) ? `
+    <button class="dashed" data-act="copiar">${I("clip",18)} Copiar estructura del mes anterior</button>` : "";
+
+  return `
+    <div class="hero">
+      <div class="hero-top">
+        <h1>Mis Gastos <span class="ver">${VER}</span></h1>
+        <button class="ib" data-act="more" aria-label="Menú">${I("gear")}</button>
+      </div>
+      ${monthNav()}
+    </div>
+    <div class="pull">
+      <section class="card">
+        <div class="card-h"><b>Resumen del mes</b><span style="display:flex;gap:16px"><a data-act="tab" data-tab="gastos">Gastos ${I("chevR",14)}</a><a data-act="tab" data-tab="ingresos">Ingresos ${I("chevR",14)}</a></span></div>
+        <div class="tiles">${tilesHtml}</div>
+      </section>
+      ${vacio}
+      <section class="card"><div class="card-h"><b>Gastos por categoría</b></div>${catCard}</section>
+      <section class="card"><div class="card-h"><b>Pagado vs Pendiente</b></div>${pvCard}</section>
+    </div>`;
+}
+
+// ---------- GASTOS ----------
+function allEntries() {
+  const out = [];
+  S.data.secciones.forEach((s, si) => {
+    const tar = esTar(s), col = colOf(s);
+    (s.items||[]).forEach((it, ii) => out.push({ kind:"item", si, ii, nombre:it.nombre||"", monto:num(it.monto),
+      pagado: tar ? null : !!it.pagado, cat:s.titulo, col, cuotas:it.cuotas }));
+    (s.cats||[]).forEach((c, ci) => out.push({ kind:"cat", si, ci, nombre:c.label||"", monto:catTotal(c),
+      pagado: !!c.pagado, cat:s.titulo, col }));
+  });
+  return out;
+}
+
+function isFiltering() { return !!S.f.q.trim() || S.f.estado !== "todas" || S.f.cat !== "all"; }
+
+function sortList(list, getMonto, getName) {
+  const o = S.f.orden;
+  if (o === "mayor") return list.slice().sort((a,b) => getMonto(b) - getMonto(a));
+  if (o === "menor") return list.slice().sort((a,b) => getMonto(a) - getMonto(b));
+  if (o === "nombre") return list.slice().sort((a,b) => getName(a).localeCompare(getName(b), "es"));
+  return list;
+}
+
+function gastosListHtml() {
+  const c = CALC;
+  if (!isFiltering()) {
+    const secs = sortList(S.data.secciones.map((s, si) => ({ s, si, st: secStats(s) })), x => x.st.total, x => x.s.titulo||"");
+    const cards = secs.map(({ s, si, st }) => {
+      const col = colOf(s);
+      const pct = (!st.tar && st.total > 0) ? Math.round(st.pagM / st.total * 100) : 0;
+      const sub = st.count === 0 ? "Sin gastos"
+        : st.tar ? plural(st.count, "gasto", "gastos")
+        : `${plural(st.pagN, "pagado", "pagados")} · ${plural(st.penN, "pendiente", "pendientes")}`;
+      return `
+        <button class="cat-card" data-act="detalle" data-si="${si}">
+          <span class="ico" style="background:${rgba(col,.13)};color:${col}">${I(iconOf(s),22)}</span>
+          <div class="cat-main">
+            <div class="cat-row"><b>${esc(s.titulo)}</b><span class="amt">${arsR(st.total)}</span></div>
+            <div class="bar" style="background:${rgba(col,.14)}"><i style="width:${pct}%;background:${col}"></i></div>
+            <small>${sub}</small>
+          </div>
+          <span class="chev">${I("chevR",18)}</span>
+        </button>`;
+    }).join("");
+    return cards + `<button class="dashed" data-act="newcat">${I("plus",18)} Nueva categoría</button>`;
   }
 
-  return wrap;
-}
-
-function buildResumen(tot, cob, quedan) {
-  const wrap = ce("div");
-  wrap.className = "resumen-final";
-  wrap.innerHTML = `
-    <div class="rf-header">Resumen del mes</div>
-    <div class="rf-grid">
-      <div class="rf-celda">
-        <div class="rf-label">Total gastos</div>
-        <div class="rf-val" style="color:var(--red)">${ars(tot)}</div>
+  let list = allEntries();
+  const qq = S.f.q.trim().toLowerCase();
+  if (qq) list = list.filter(e => e.nombre.toLowerCase().includes(qq) || e.cat.toLowerCase().includes(qq));
+  if (S.f.estado === "pagadas")    list = list.filter(e => e.pagado === true);
+  if (S.f.estado === "pendientes") list = list.filter(e => e.pagado === false);
+  if (S.f.cat !== "all")           list = list.filter(e => String(e.si) === S.f.cat);
+  list = sortList(list, e => e.monto, e => e.nombre);
+  if (!list.length) return `<div class="empty">No hay resultados con esos filtros.</div>
+    <button class="dashed" data-act="clearf">Limpiar filtros</button>`;
+  const total = list.reduce((a,e) => a + e.monto, 0);
+  const rows = list.map(e => `
+    <div class="row" data-act="editentry" data-kind="${e.kind}" data-si="${e.si}" data-ii="${e.ii??""}" data-ci="${e.ci??""}">
+      <span class="av" style="background:${rgba(e.col,.14)};color:${e.col}">${esc((e.nombre||"?").trim().charAt(0).toUpperCase())}</span>
+      <div class="rmain"><b>${esc(e.nombre)}</b>
+        <div class="rsub"><span class="cu">${esc(e.cat)}</span>${e.pagado === null ? "" : chipHtml(e.pagado, `data-act="toggle" data-kind="${e.kind}" data-si="${e.si}" data-ii="${e.ii??""}" data-ci="${e.ci??""}"`)}</div>
       </div>
-      <div class="rf-celda">
-        <div class="rf-label">Total cobrado</div>
-        <div class="rf-val" style="color:var(--green)">${ars(cob)}</div>
+      <div class="ramt">${arsR(e.monto)}</div>
+    </div>`).join("");
+  return `<div class="strip"><div><small>Resultados</small><b>${list.length}</b></div><div><small>Suma</small><b>${arsR(total)}</b></div></div>
+    <div class="rows">${rows}</div>
+    <button class="dashed" data-act="clearf">Limpiar filtros</button>`;
+}
+
+function vGastos(c) {
+  const f = S.f;
+  const chips = [["todas","Todas"],["pagadas","Pagadas"],["pendientes","Pendientes"]]
+    .map(([v,l]) => `<button class="fc ${f.estado===v?'on':''}" data-act="festado" data-v="${v}">${l}</button>`).join("");
+  return `
+    <div class="lhead light">
+      <div class="hero-top">
+        <h1>Gastos</h1>
+        <button class="ib dark" data-act="filtros" aria-label="Filtros">${I("filter")}</button>
       </div>
-      <div class="rf-celda">
-        <div class="rf-label">Diferencia</div>
-        <div class="rf-val" style="color:${quedan>=0?'var(--green)':'var(--red)'}">${ars(quedan)}</div>
+      ${monthNav(true)}
+      <div class="search">${I("search",18)}<input id="gsearch" type="search" placeholder="Buscar gasto o categoría…" value="${esc(f.q)}" autocomplete="off"></div>
+      <div class="fchips">${chips}</div>
+    </div>
+    <div class="list-pad">
+      <div class="strip"><div><small>Total gastos</small><b style="color:var(--red)">${arsR(c.tot)}</b></div><div><small>Pendiente</small><b style="color:#d97706">${arsR(c.pend)}</b></div></div>
+      <div id="glist" style="display:flex;flex-direction:column;gap:10px">${gastosListHtml()}</div>
+    </div>`;
+}
+
+// ---------- DETALLE ----------
+function rowCat(si, ci, cat) {
+  const key = si + "-" + ci;
+  const open = !!S.exp[key];
+  const tot = catTotal(cat);
+  const col = colOf(S.data.secciones[si]);
+  let html = `
+    <div class="row" data-act="catx" data-key="${key}">
+      <span class="av" style="background:${rgba(col,.14)};color:${col}">${esc((cat.label||"?").trim().charAt(0).toUpperCase())}</span>
+      <div class="rmain"><b>${esc(cat.label)}</b>
+        <div class="rsub">${chipHtml(!!cat.pagado, `data-act="toggle" data-kind="cat" data-si="${si}" data-ci="${ci}"`)}<span class="cu">${plural((cat.items||[]).length, "cobro", "cobros")}</span>${repiteTag(cat)}</div>
       </div>
-    </div>
-  `;
-  return wrap;
+      <div class="ramt">${arsR(tot)}</div>
+      <button class="dots" data-act="menucat" data-si="${si}" data-ci="${ci}" aria-label="Opciones">${I("vdots")}</button>
+    </div>`;
+  if (open) {
+    html += `<div class="sub-rows">` + (cat.items||[]).map((it, ii) => `
+      <div class="row">
+        <div class="rmain"><b style="font-weight:500;font-size:14px">${esc(it.nota || ("Cobro " + (ii+1)))}</b>
+          ${it.cuotas ? `<div class="rsub">${cuotasHtml(it.cuotas)}</div>` : ""}</div>
+        <div class="ramt" style="font-size:14px">${arsR(num(it.monto))}</div>
+        <button class="dots" data-act="menusub" data-src="sec" data-si="${si}" data-ci="${ci}" data-ii="${ii}" aria-label="Opciones">${I("vdots")}</button>
+      </div>`).join("") +
+      `<button class="addsub" data-act="addsub" data-src="sec" data-si="${si}" data-ci="${ci}">${I("plus",16)} Agregar monto</button></div>`;
+  }
+  return html;
 }
 
-// ── Modales de edición ────────────────────────────────
-function editarItem(si, ii) {
-  const it = S.data.secciones[si].items[ii];
-  abrirModal("Editar item", `
-    <div class="field"><label>Nombre</label>
-      <input type="text" id="m-n" value="${esc(it.nombre)}">
-    </div>
-    <div class="field"><label>Cuota actual/total (ej: 2/6)</label>
-      <input type="text" id="m-c" value="${esc(it.cuotas||'')}">
-    </div>
-    <div class="field"><label>Monto ($)</label>
-      <input type="number" id="m-m" value="${it.monto||0}" min="0">
-    </div>
-    <div class="field"><label>Estado</label>
-      <select id="m-p">
-        <option value="0" ${!it.pagado?'selected':''}>✗ Pendiente</option>
-        <option value="1" ${it.pagado?'selected':''}>✓ Pagado</option>
-      </select>
-    </div>
-  `, () => {
-    const n = q("m-n").value.trim();
-    if (!n) { toast("Nombre requerido"); return; }
-    S.data.secciones[si].items[ii] = {
-      nombre: n,
-      cuotas: q("m-c").value.trim(),
-      monto:  parseFloat(q("m-m").value)||0,
-      pagado: q("m-p").value === "1",
-      montoManual: S.data.secciones[si].items[ii].montoManual || false,
-    };
-    if (!S.data.secciones[si].items[ii].montoManual) delete S.data.secciones[si].items[ii].montoManual;
-    guardarDebounced();
-    cerrarModal();
-    render();
-  });
+function rowItem(sec, si, ii) {
+  const it = sec.items[ii];
+  const tar = esTar(sec), col = colOf(sec);
+  let tag = "";
+  if (esDeb(sec) && getTarjetaTotal(it.nombre) !== null) {
+    tag = `<span class="tag">${I("lock",10)} ${it.montoManual ? "Manual" : "Auto"}</span>`;
+  }
+  return `
+    <div class="row" data-act="edititem" data-si="${si}" data-ii="${ii}">
+      <span class="av" style="background:${rgba(col,.14)};color:${col}">${esc((it.nombre||"?").trim().charAt(0).toUpperCase())}</span>
+      <div class="rmain"><b>${esc(it.nombre)}</b>
+        <div class="rsub">${tar ? "" : chipHtml(!!it.pagado, `data-act="toggle" data-kind="item" data-si="${si}" data-ii="${ii}"`)}${tag}${repiteTag(it)}${cuotasHtml(it.cuotas)}</div>
+        ${it.nota ? `<div class="note">${esc(it.nota)}</div>` : ""}
+      </div>
+      <div class="ramt">${arsR(num(it.monto))}</div>
+      <button class="dots" data-act="menuitem" data-si="${si}" data-ii="${ii}" aria-label="Opciones">${I("vdots")}</button>
+    </div>`;
 }
 
-function editarCobrado(ci) {
-  const c = S.data.cobrado[ci];
-  abrirModal("Editar ingreso", `
-    <div class="field"><label>Descripción</label>
-      <input type="text" id="m-cl" value="${esc(c.label)}">
-    </div>
-    <div class="field"><label>Monto ($)</label>
-      <input type="number" id="m-cm" value="${c.monto||0}" min="0">
-    </div>
-  `, () => {
-    S.data.cobrado[ci].label = q("m-cl").value.trim();
-    S.data.cobrado[ci].monto = parseFloat(q("m-cm").value)||0;
-    guardarDebounced();
-    cerrarModal();
-    render();
-  });
-}
-
-function editarSeccion(si) {
+function vDetalle(si) {
   const sec = S.data.secciones[si];
-  const cols = ["d-blue","d-red","d-green","d-amber","d-purple"];
-  const names = { "d-blue":"Azul","d-red":"Rojo","d-green":"Verde","d-amber":"Ámbar","d-purple":"Violeta" };
-  abrirModal("Editar sección", `
-    <div class="field"><label>Título</label>
-      <input type="text" id="m-st" value="${esc(sec.titulo)}">
+  const st = secStats(sec);
+  const col = colOf(sec);
+  const desp = st.desp;
+  let body;
+  if (desp) {
+    sec.cats = sec.cats || [];
+    body = sec.cats.length ? sec.cats.map((cat, ci) => rowCat(si, ci, cat)).join("")
+      : `<div class="empty">Todavía no hay conceptos. Tocá “Agregar gasto”.</div>`;
+  } else {
+    body = sec.items.length ? sec.items.map((_, ii) => rowItem(sec, si, ii)).join("")
+      : `<div class="empty">Todavía no hay gastos en esta categoría.</div>`;
+  }
+  const stats = st.tar
+    ? `<div class="dstat"><span class="t-ico" style="background:${rgba(col,.14)};color:${col}">${I("card",18)}</span><div><small>Total tarjeta</small><b>${arsR(st.total)}</b></div></div>
+       <div class="dstat"><span class="t-ico" style="background:#eef2f9;color:#475569">${I("receipt",18)}</span><div><small>Gastos</small><b>${st.count}</b></div></div>`
+    : `<div class="dstat"><span class="t-ico" style="background:#e8f8ee;color:#16a34a">${I("check",18)}</span><div><small>Pagado</small><b style="color:#16a34a">${arsR(st.pagM)}</b></div></div>
+       <div class="dstat"><span class="t-ico" style="background:#fff4de;color:#d97706">${I("clock",18)}</span><div><small>Pendiente</small><b style="color:#d97706">${arsR(st.penM)}</b></div></div>`;
+  const sub = st.tar ? plural(st.count, "gasto", "gastos")
+    : `${plural(st.pagN, "pagado", "pagados")} · ${plural(st.penN, "pendiente", "pendientes")}`;
+  return `
+    <div class="dhero" style="background:linear-gradient(160deg,${col},${darken(col,.28)})">
+      <div class="dtop">
+        <button class="ib" data-act="back" aria-label="Volver">${I("chevL")}</button>
+        <b>${esc(sec.titulo)}</b>
+        <button class="ib" data-act="editsec" data-si="${si}" aria-label="Editar categoría">${I("edit",18)}</button>
+      </div>
+      <div class="dtotal"><h2>${arsR(st.total)}</h2><small>${sub}</small></div>
+      <div class="dstats">${stats}</div>
     </div>
-    <div class="field"><label>Color</label>
-      <select id="m-sc">
-        ${cols.map(c=>`<option value="${c}" ${sec.dot===c?'selected':''}>${names[c]}</option>`).join('')}
-      </select>
+    <div class="list-pad"><div class="rows">${body}</div></div>
+    <div class="dbar"><button class="btn pri full" data-act="add">${I("plus",20)} Agregar gasto</button></div>`;
+}
+
+// ---------- INGRESOS ----------
+function vIngresos(c) {
+  const cob = S.data.cobrado;
+  const cobRows = cob.length ? cob.map((x, ci) => `
+    <div class="row" data-act="editcob" data-ci="${ci}">
+      <span class="av" style="background:#e8f8ee;color:#16a34a">${esc((x.label||"?").trim().charAt(0).toUpperCase())}</span>
+      <div class="rmain"><b>${esc(x.label)}</b>
+        <div class="rsub">${chipHtml(cobrada(x), `data-act="toggle" data-kind="cob" data-ci="${ci}"`, LBL_ING)}</div></div>
+      <div class="ramt" style="color:${cobrada(x) ? "#16a34a" : "#94a3b8"}">${arsR(num(x.monto))}</div>
+      <button class="dots" data-act="menucob" data-ci="${ci}" aria-label="Opciones">${I("vdots")}</button>
+    </div>`).join("") : `<div class="empty">Agregá lo que cobrás este mes.</div>`;
+
+  const ex = S.data.extras;
+  const exRows = ex.length ? ex.map((e, ei) => {
+    const key = "x-" + ei, open = !!S.exp[key];
+    let h = `
+      <div class="row" data-act="catx" data-key="${key}">
+        <span class="av" style="background:#fff4de;color:#d97706">${esc((e.label||"?").trim().charAt(0).toUpperCase())}</span>
+        <div class="rmain"><b>${esc(e.label)}</b><div class="rsub"><span class="cu">${plural((e.items||[]).length, "cobro", "cobros")}</span></div></div>
+        <div class="ramt" style="color:${(e.items||[]).length && (e.items||[]).every(i => i.pagado) ? "#16a34a" : "#94a3b8"}">${arsR(catTotal(e))}</div>
+        <button class="dots" data-act="menuex" data-ei="${ei}" aria-label="Opciones">${I("vdots")}</button>
+      </div>`;
+    if (open) {
+      h += `<div class="sub-rows">` + (e.items||[]).map((it, ii) => `
+        <div class="row">
+          <div class="rmain"><b style="font-weight:500;font-size:14px">${esc(it.nota || ("Cobro " + (ii+1)))}</b>
+            <div class="rsub">${chipHtml(!!it.pagado, `data-act="toggle" data-kind="exitem" data-ei="${ei}" data-ii="${ii}"`, LBL_ING)}${cuotasHtml(it.cuotas)}</div></div>
+          <div class="ramt" style="font-size:14px;color:${it.pagado ? "#16a34a" : "#94a3b8"}">${arsR(num(it.monto))}</div>
+          <button class="dots" data-act="menusub" data-src="ex" data-ei="${ei}" data-ii="${ii}" aria-label="Opciones">${I("vdots")}</button>
+        </div>`).join("") +
+        `<button class="addsub" data-act="addsub" data-src="ex" data-ei="${ei}">${I("plus",16)} Agregar monto</button></div>`;
+    }
+    return h;
+  }).join("") : `<div class="empty">Sin ingresos extra este mes.</div>`;
+
+  return `
+    <div class="hero green">
+      <div class="hero-top"><h1>Ingresos</h1><button class="ib" data-act="more" aria-label="Menú">${I("gear")}</button></div>
+      ${monthNav()}
     </div>
-  `, () => {
-    const t = q("m-st").value.trim();
-    if (!t) { toast("Título requerido"); return; }
-    S.data.secciones[si].titulo = t;
-    S.data.secciones[si].dot    = q("m-sc").value;
-    guardarDebounced();
-    cerrarModal();
-    render();
+    <div class="pull">
+      <section class="card">
+        <div class="tiles">
+          <div class="tile"><div class="tile-h"><span class="t-ico" style="background:#e8f8ee;color:#16a34a">${I("check",16)}</span><small>Cobrado</small></div><b style="color:#16a34a">${arsR(c.ing)}</b></div>
+          <div class="tile"><div class="tile-h"><span class="t-ico" style="background:#fff4de;color:#d97706">${I("clock",16)}</span><small>Por cobrar</small></div><b style="color:#d97706">${arsR(c.porCobrar)}</b></div>
+          <div class="tile span-m"><div class="tile-h"><span class="t-ico" style="background:${rgba(c.quedan>=0?"#2563eb":"#ef4444",.13)};color:${c.quedan>=0?"#2563eb":"#ef4444"}">${I("wallet",16)}</span><small>Quedan (cobrado − gastos)</small></div><b style="color:${c.quedan>=0?"#2563eb":"#ef4444"}">${arsR(c.quedan)}</b></div>
+        </div>
+      </section>
+      <section>
+        <div class="card-h" style="padding:0 4px"><b>Cobrado / Ingresos</b><span class="muted" style="font-weight:700">${arsR(c.cob)}</span></div>
+        <div class="rows">${cobRows}</div>
+      </section>
+      <section>
+        <div class="card-h" style="padding:0 4px"><b>Ingresos extra</b><span class="muted" style="font-weight:700">${arsR(c.extraTot)}</span></div>
+        <div class="rows">${exRows}</div>
+      </section>
+    </div>`;
+}
+
+// ── Sheets ────────────────────────────────────────────
+function openSheet(html, lvl) {
+  lvl = lvl || 1;
+  q("sh" + lvl).innerHTML = html;
+  q("ov" + lvl).classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(lvl) {
+  lvl = lvl || 1;
+  q("ov" + lvl).classList.remove("open");
+  q("sh" + lvl).innerHTML = "";
+  if (!q("ov1").classList.contains("open") && !q("ov2").classList.contains("open")) document.body.style.overflow = "";
+}
+const shHead = (title, lvl, closable = true) =>
+  `<div class="grab"></div><div class="sh-h"><b>${title}</b>${closable ? `<button class="x" data-act="close" data-lvl="${lvl}" aria-label="Cerrar">${I("x",18)}</button>` : ""}</div>`;
+
+const fText = (id, label, val, ph, extra) => `<div class="fld"><label for="${id}">${label}</label><input id="${id}" type="text" value="${esc(val)}" placeholder="${esc(ph||"")}" autocomplete="off" ${extra||""}></div>`;
+const fNum  = (id, label, val, ph, extra) => `<div class="fld"><label for="${id}">${label}</label><input id="${id}" type="number" inputmode="decimal" step="any" min="0" value="${val===""||val==null?"":val}" placeholder="${esc(ph||"")}" ${extra||""}></div>`;
+const fArea = (id, label, val, ph) => `<div class="fld"><label for="${id}">${label}</label><textarea id="${id}" placeholder="${esc(ph||"")}">${esc(val)}</textarea></div>`;
+const fTog  = (id, label, sub, val) => `<div class="fld tg"><div><b>${label}</b>${sub?`<small>${sub}</small>`:""}</div><label class="sw"><input type="checkbox" id="${id}" ${val?"checked":""}><span></span></label></div>`;
+const val_  = id => { const e = q(id); return e ? e.value : ""; };
+const chk_  = id => { const e = q(id); return !!(e && e.checked); };
+const grpVal = id => { const on = q(id) && q(id).querySelector(".on"); return on ? on.dataset.v : ""; };
+
+let FORM = null;
+function openForm({ title, html, saveText, delText, onSave, onDelete, lvl, after }) {
+  lvl = lvl || 1;
+  FORM = { onSave, onDelete, lvl };
+  openSheet(`${shHead(title, lvl)}<div class="sh-b">${html}</div>
+    <div class="sh-f">${onDelete ? `<button class="btn dng" data-act="fdel">${I("trash",16)} ${delText||"Eliminar"}</button>` : ""}<button class="btn pri" data-act="fsave">${saveText||"Guardar"}</button></div>`, lvl);
+  if (after) after();
+}
+
+let CONF = null;
+function confirmDlg(title, text, okText, fn) {
+  CONF = fn;
+  openSheet(`${shHead(esc(title), 2, false)}<div class="sh-b"><p class="muted">${text}</p></div>
+    <div class="sh-f"><button class="btn gho" data-act="close" data-lvl="2">Cancelar</button><button class="btn dng2" data-act="cok">${okText}</button></div>`, 2);
+}
+
+let MENU = [];
+function openMenu(title, acts) {
+  MENU = acts;
+  openSheet(`${shHead(esc(title), 2)}<div class="menu">${acts.map((a, i) =>
+    `<button class="mi ${a.cls||""}" data-act="mopt" data-i="${i}">${I(a.icon,20)}<span>${a.label}</span></button>`).join("")}</div>`, 2);
+}
+
+// ---- selector de categoría (grilla) ----
+let PICKCB = null;
+function pickCategory(cur, cb) {
+  PICKCB = cb;
+  const cells = S.data.secciones.map((s, si) => {
+    const col = colOf(s);
+    return `<button class="cg ${si===cur?"on":""}" data-act="pickcat" data-si="${si}">
+      <span class="ico" style="background:${rgba(col,.13)};color:${col}">${I(iconOf(s),22)}</span><span>${esc(s.titulo)}</span></button>`;
+  }).join("");
+  openSheet(`${shHead("Seleccionar categoría", 2)}<div class="sh-b"><div class="cgrid">${cells}</div>
+    <button class="dashed" style="margin:8px 0 10px" data-act="newcat2">${I("plus",18)} Nueva categoría</button></div>`, 2);
+}
+
+// ---- AGREGAR ----
+let AS = null;
+function readAdd() {
+  if (!q("a-wrap")) return;
+  AS.v = { nombre: val_("a-nombre"), monto: val_("a-monto"), cuotas: val_("a-cuotas"), nota: val_("a-nota"),
+           pagado: q("a-pag") ? chk_("a-pag") : AS.v.pagado, repite: AS.v.repite };
+}
+function openAdd(opts) {
+  AS = { tipo: opts.tipo || "gasto", sub: "cobrado",
+         si: opts.si != null ? opts.si : (S.detail !== null ? S.detail : 0),
+         v: { nombre:"", monto:"", cuotas:"", nota:"", pagado:false } };
+  if (!S.data.secciones[AS.si]) AS.si = 0;
+  renderAdd();
+  setTimeout(() => { const e = q("a-nombre"); if (e) e.focus(); }, 120);
+}
+function renderAdd() {
+  const v = AS.v;
+  let fields;
+  if (AS.tipo === "gasto") {
+    const sec = S.data.secciones[AS.si];
+    if (!sec) { toast("Primero creá una categoría"); closeSheet(1); return; }
+    const col = colOf(sec), tar = esTar(sec), desp = esSeccionDesplegable(sec);
+    fields = `
+      <div class="fld"><label>Categoría</label>
+        <button class="pick" data-act="apick"><span class="ico" style="background:${rgba(col,.13)};color:${col}">${I(iconOf(sec),16)}</span><span class="t">${esc(sec.titulo)}</span>${I("chevR",18)}</button></div>
+      ${fText("a-nombre", desp ? "Concepto (ej: Nafta, Comida)" : "Nombre del gasto", v.nombre, desp ? "Ej: Nafta" : "Ej: Luz, Netflix…")}
+      ${fNum("a-monto", "Monto ($)", v.monto, "Ej: 25000")}
+      ${fText("a-cuotas", "Cuotas (opcional)", v.cuotas, "Ej: 2/6")}
+      ${tar ? "" : fTog("a-pag", "¿Pagado?", desp ? "Se aplica si el concepto es nuevo" : "", v.pagado)}
+      ${fTog("a-rep", "Se repite el mes siguiente", desp ? "Al copiar el mes anterior · aplica si el concepto es nuevo" : "Al copiar el mes anterior", v.repite === undefined ? !desp : v.repite)}
+      ${fArea("a-nota", "Notas (opcional)", v.nota, "Agregar una nota…")}`;
+  } else {
+    const ex = AS.sub === "extra";
+    fields = `
+      <div class="fld"><label>Tipo de ingreso</label><div class="chips">
+        <button class="cs ${!ex?"on":""}" data-act="asub" data-v="cobrado">Cobrado</button>
+        <button class="cs ${ex?"on":""}" data-act="asub" data-v="extra">Ingreso extra</button></div></div>
+      ${fText("a-nombre", ex ? "Categoría (ej: Arreglos)" : "Descripción (ej: Sueldo)", v.nombre, ex ? "Ej: Arreglos" : "Ej: Sueldo")}
+      ${fNum("a-monto", "Monto ($)", v.monto, "Ej: 450000")}
+      ${ex ? fText("a-cuotas", "Cuotas (opcional)", v.cuotas, "Ej: 1/6") : ""}
+      ${fTog("a-pag", "¿Ya lo cobraste?", "Si no, no se suma a tus ingresos hasta que lo marques", v.pagado)}
+      ${ex ? fArea("a-nota", "Notas (opcional)", v.nota, "Agregar una nota…") : ""}`;
+  }
+  openSheet(`${shHead("Agregar", 1)}<div class="sh-b" id="a-wrap">
+    <div class="seg"><button class="${AS.tipo==="gasto"?"on":""}" data-act="atipo" data-v="gasto">Gasto</button><button class="${AS.tipo==="ingreso"?"on":""}" data-act="atipo" data-v="ingreso">Ingreso</button></div>
+    ${fields}</div>
+    <div class="sh-f"><button class="btn pri" data-act="asave">${AS.tipo==="gasto"?"Guardar gasto":"Guardar ingreso"}</button></div>`, 1);
+  const rp = q("a-rep");
+  if (rp) rp.addEventListener("change", () => { AS.v.repite = rp.checked; });
+}
+function saveAdd() {
+  readAdd();
+  const v = AS.v;
+  const rep = q("a-rep") ? chk_("a-rep") : true;
+  const nombre = v.nombre.trim();
+  const monto = parseFloat(v.monto) || 0;
+  if (AS.tipo === "gasto") {
+    const sec = S.data.secciones[AS.si];
+    if (!nombre) { toast("Ingresá un nombre"); return; }
+    if (esSeccionDesplegable(sec)) {
+      if (!monto) { toast("Ingresá un monto"); return; }
+      sec.cats = sec.cats || [];
+      const item = { nota: v.nota.trim(), cuotas: v.cuotas.trim(), monto };
+      const found = sec.cats.find(c => (c.label||"").trim().toLowerCase() === nombre.toLowerCase());
+      if (found) { found.items = found.items || []; found.items.push(item); }
+      else sec.cats.push({ label: nombre, items: [item], pagado: !!v.pagado, repite: rep });
+    } else {
+      const it = { nombre, cuotas: v.cuotas.trim(), monto, pagado: esTar(sec) ? false : !!v.pagado, repite: rep };
+      if (v.nota.trim()) it.nota = v.nota.trim();
+      sec.items.push(it);
+    }
+    guardarDebounced(); closeSheet(1);
+    const cambia = S.detail !== AS.si;
+    S.detail = AS.si; S.tab = "gastos";
+    render(cambia);
+    toast("Gasto agregado");
+  } else {
+    if (!nombre) { toast("Ingresá una descripción"); return; }
+    if (AS.sub === "cobrado") {
+      S.data.cobrado.push({ label: nombre, monto, pagado: !!v.pagado });
+    } else {
+      if (!monto) { toast("Ingresá un monto"); return; }
+      const item = { nota: v.nota.trim(), cuotas: v.cuotas.trim(), monto, pagado: !!v.pagado };
+      const found = S.data.extras.find(e => (e.label||"").trim().toLowerCase() === nombre.toLowerCase());
+      if (found) { found.items = found.items || []; found.items.push(item); }
+      else S.data.extras.push({ label: nombre, items: [item] });
+    }
+    guardarDebounced(); closeSheet(1); S.tab = "ingresos"; S.detail = null; render(true);
+    toast("Ingreso agregado");
+  }
+}
+
+// ---- EDITAR ITEM ----
+function openEditItem(si, ii) {
+  const sec = S.data.secciones[si], it = sec.items[ii];
+  const tar = esTar(sec);
+  const tt = esDeb(sec) ? getTarjetaTotal(it.nombre) : null;
+  const auto = tt !== null && !it.montoManual;
+  openForm({
+    title: "Editar gasto", saveText: "Guardar cambios",
+    html: `
+      <div class="fld"><label>Categoría</label><div class="pick" style="cursor:default"><span class="ico" style="background:${rgba(colOf(sec),.13)};color:${colOf(sec)}">${I(iconOf(sec),16)}</span><span class="t">${esc(sec.titulo)}</span></div></div>
+      ${fText("e-nombre", "Nombre del gasto", it.nombre, "")}
+      ${tt !== null ? fTog("e-auto", "Monto automático", `Suma de ${esc(it.nombre)}`, auto) : ""}
+      ${fNum("e-monto", "Monto ($)", auto ? tt : (num(it.monto) || ""), "", auto ? "disabled" : "")}
+      ${fText("e-cuotas", "Cuotas (ej: 2/6)", it.cuotas||"", "")}
+      ${tar ? "" : fTog("e-pag", "¿Pagado?", "", !!it.pagado)}
+      ${fTog("e-rep", "Se repite el mes siguiente", "Al copiar el mes anterior", repite(it))}
+      ${fArea("e-nota", "Notas (opcional)", it.nota||"", "Agregar una nota…")}`,
+    after: () => {
+      const a = q("e-auto");
+      if (a) a.addEventListener("change", () => {
+        const m = q("e-monto"); m.disabled = a.checked;
+        if (a.checked) m.value = tt;
+      });
+    },
+    onSave: () => {
+      const n = val_("e-nombre").trim();
+      if (!n) { toast("Nombre requerido"); return false; }
+      const nu = { nombre: n, cuotas: val_("e-cuotas").trim(), monto: parseFloat(val_("e-monto")) || 0,
+                   pagado: tar ? !!it.pagado : chk_("e-pag"), repite: chk_("e-rep") };
+      const nota = val_("e-nota").trim(); if (nota) nu.nota = nota;
+      if (tt !== null) { if (chk_("e-auto")) nu.monto = tt; else nu.montoManual = true; }
+      sec.items[ii] = nu;
+      guardarDebounced(); render();
+    },
+    onDelete: { text: `¿Eliminar “${esc(it.nombre)}”?`, fn: () => { sec.items.splice(ii, 1); guardarDebounced(); render(); } },
   });
 }
 
-function eliminarSeccion(si) {
-  abrirModal("Eliminar sección",
-    `<p style="color:var(--text-soft)">¿Eliminar "<strong>${esc(S.data.secciones[si].titulo)}</strong>" y todos sus ${S.data.secciones[si].items.length} items?</p>`,
-    () => {
-      S.data.secciones.splice(si, 1);
-      guardarDebounced();
-      cerrarModal();
-      render();
-    }, "Eliminar", "btn-danger"
-  );
-}
-
-function nuevaSeccion() {
-  abrirModal("Nueva sección", `
-    <div class="field"><label>Título</label>
-      <input type="text" id="m-nt" placeholder="Ej: Gastos médicos">
-    </div>
-  `, () => {
-    const t = q("m-nt").value.trim();
-    if (!t) { toast("Título requerido"); return; }
-    S.data.secciones.push({ id:"s"+Date.now(), titulo:t, dot:"d-blue", items:[] });
-    guardarDebounced();
-    cerrarModal();
-    render();
+function openEditCat(si, ci) {
+  const sec = S.data.secciones[si], cat = sec.cats[ci];
+  openForm({
+    title: "Editar concepto", saveText: "Guardar cambios",
+    html: `${fText("c-label", "Nombre", cat.label, "")}${fTog("c-pag", "¿Pagado?", "", !!cat.pagado)}${fTog("c-rep", "Se repite el mes siguiente", "Al copiar el mes anterior", repite(cat))}`,
+    onSave: () => {
+      cat.label = val_("c-label").trim() || cat.label;
+      cat.pagado = chk_("c-pag");
+      cat.repite = chk_("c-rep");
+      guardarDebounced(); render();
+    },
+    onDelete: { text: `¿Eliminar “${esc(cat.label)}” y todos sus montos?`, fn: () => { sec.cats.splice(ci, 1); guardarDebounced(); render(); } },
   });
 }
 
-// ── Modal genérico ────────────────────────────────────
-let _modalCb = null;
-
-function abrirModal(titulo, body, onOk, btnTxt="Guardar", btnCls="btn-primary") {
-  _modalCb = onOk;
-  q("m-titulo").textContent = titulo;
-  q("m-body").innerHTML = body;
-  q("m-footer").innerHTML = `
-    <button class="btn btn-ghost" onclick="cerrarModal()">Cancelar</button>
-    <button class="btn ${btnCls}" id="m-ok">${btnTxt}</button>
-  `;
-  q("m-ok").addEventListener("click", () => _modalCb && _modalCb());
-  q("overlay").classList.add("open");
-  setTimeout(() => {
-    const el = q("m-body").querySelector("input,select");
-    if (el) { el.focus(); el.select && el.select(); }
-  }, 60);
+function openEditSub(src, a, ci, ii) {
+  const arr = src === "sec" ? S.data.secciones[a].cats[ci] : S.data.extras[a];
+  const it = arr.items[ii];
+  openForm({
+    title: "Editar cobro", saveText: "Guardar cambios",
+    html: `${fText("s-nota", "Nota (opcional)", it.nota||"", "")}
+      ${fNum("s-monto", "Monto ($)", num(it.monto) || "", "")}
+      ${fText("s-cuotas", "Cuotas (ej: 2/6)", it.cuotas||"", "")}
+      ${src === "ex" ? fTog("s-pag", "¿Cobrado?", "", !!it.pagado) : ""}`,
+    onSave: () => {
+      it.nota = val_("s-nota").trim(); it.cuotas = val_("s-cuotas").trim();
+      it.monto = parseFloat(val_("s-monto")) || 0;
+      if (src === "ex") it.pagado = chk_("s-pag");
+      guardarDebounced(); render();
+    },
+    onDelete: { text: "¿Eliminar este cobro?", fn: () => { arr.items.splice(ii, 1); guardarDebounced(); render(); } },
+  });
 }
 
-window.cerrarModal = () => {
-  q("overlay").classList.remove("open");
-  _modalCb = null;
+function openAddSub(src, a, ci) {
+  const arr = src === "sec" ? S.data.secciones[a].cats[ci] : S.data.extras[a];
+  openForm({
+    title: `Agregar a ${esc(arr.label)}`, saveText: "Agregar",
+    html: `${fText("s-nota", "Nota (opcional)", "", "")}${fNum("s-monto", "Monto ($)", "", "Ej: 25000")}${fText("s-cuotas", "Cuotas (ej: 1/6)", "", "")}`,
+    after: () => setTimeout(() => { const e = q("s-monto"); if (e) e.focus(); }, 120),
+    onSave: () => {
+      const monto = parseFloat(val_("s-monto")) || 0;
+      if (!monto) { toast("Ingresá un monto"); return false; }
+      const item = { nota: val_("s-nota").trim(), cuotas: val_("s-cuotas").trim(), monto };
+      if (src === "ex") item.pagado = false;
+      arr.items = arr.items || []; arr.items.push(item);
+      guardarDebounced(); render();
+    },
+  });
+}
+
+function openEditCob(ci) {
+  const x = S.data.cobrado[ci];
+  openForm({
+    title: "Editar ingreso", saveText: "Guardar cambios",
+    html: `${fText("o-label", "Descripción", x.label, "")}${fNum("o-monto", "Monto ($)", num(x.monto) || "", "")}${fTog("o-pag", "¿Ya lo cobraste?", "Si no, no se suma a tus ingresos hasta que lo marques", cobrada(x))}`,
+    onSave: () => {
+      const l = val_("o-label").trim();
+      if (!l) { toast("Ingresá una descripción"); return false; }
+      x.label = l; x.monto = parseFloat(val_("o-monto")) || 0; x.pagado = chk_("o-pag");
+      guardarDebounced(); render();
+    },
+    onDelete: { text: `¿Eliminar “${esc(x.label)}”?`, fn: () => { S.data.cobrado.splice(ci, 1); guardarDebounced(); render(); } },
+  });
+}
+
+function openEditEx(ei) {
+  const e = S.data.extras[ei];
+  openForm({
+    title: "Editar categoría de ingreso", saveText: "Guardar cambios",
+    html: fText("x-label", "Nombre", e.label, ""),
+    onSave: () => { e.label = val_("x-label").trim() || e.label; guardarDebounced(); render(); },
+    onDelete: { text: `¿Eliminar “${esc(e.label)}” y todos sus montos?`, fn: () => { S.data.extras.splice(ei, 1); guardarDebounced(); render(); } },
+  });
+}
+
+// ---- Categoría (sección): nueva / editar ----
+function openSecForm(si, lvl, afterCreate) {
+  const isNew = si == null;
+  const sec = isNew ? { titulo:"", dot: Object.keys(PALETTE)[S.data.secciones.length % 7], icon:"" } : S.data.secciones[si];
+  const swatches = Object.keys(PALETTE).map(k => `<button class="swatch ${sec.dot===k?"on":""}" data-act="pick1" data-v="${k}" style="background:${PALETTE[k]}" aria-label="${k}"></button>`).join("");
+  const icons = CAT_ICONS.map(k => `<button class="${(sec.icon||(!isNew?iconOf(sec):""))===k?"on":""}" data-act="pick1" data-v="${k}" aria-label="${k}">${I(k,22)}</button>`).join("");
+  openForm({
+    title: isNew ? "Nueva categoría" : "Editar categoría", saveText: isNew ? "Crear" : "Guardar cambios", lvl: lvl || 1,
+    html: `${fText("sc-t", "Nombre", sec.titulo, "Ej: Gastos médicos")}
+      <div class="fld"><label>Color</label><div class="swatches" id="sc-col">${swatches}</div></div>
+      <div class="fld"><label>Ícono</label><div class="igrid" id="sc-ico">${icons}</div></div>`,
+    onSave: () => {
+      const t = val_("sc-t").trim();
+      if (!t) { toast("Ingresá un nombre"); return false; }
+      const dot = grpVal("sc-col") || sec.dot, icon = grpVal("sc-ico");
+      if (isNew) {
+        S.data.secciones.push({ id:"s"+Date.now(), titulo:t, dot, icon, items:[] });
+        guardarDebounced(); render();
+        if (afterCreate) afterCreate(S.data.secciones.length - 1);
+        toast("Categoría creada");
+      } else {
+        sec.titulo = t; sec.dot = dot; sec.icon = icon;
+        guardarDebounced(); render();
+      }
+    },
+    onDelete: isNew ? null : { text: `¿Eliminar “${esc(sec.titulo)}” y todo su contenido?`, fn: () => {
+      S.data.secciones.splice(si, 1); S.detail = null; guardarDebounced(); render(true);
+    } },
+  });
+}
+
+// ---- Selector de mes ----
+let PICKYEAR = 0;
+function openMesPick() {
+  PICKYEAR = S.year;
+  renderMesPick();
+}
+function renderMesPick() {
+  openSheet(`${shHead("Elegir mes", 1)}<div class="sh-b">
+    <div class="yrow"><button class="ib dark" data-act="pyear" data-d="-1">${I("chevL")}</button><span>${PICKYEAR}</span><button class="ib dark" data-act="pyear" data-d="1">${I("chevR")}</button></div>
+    <div class="mgrid">${MESES.map((m, i) => `<button class="${(i===S.month && PICKYEAR===S.year)?"on":""}" data-act="pmes" data-m="${i}">${m.slice(0,3)}</button>`).join("")}</div>
+  </div>`, 1);
+}
+
+// ---- Más ----
+function openMore() {
+  const u = auth.currentUser;
+  openSheet(`${shHead("Más opciones", 1)}<div class="menu">
+    <button class="mi" data-act="filtros">${I("filter",20)}<span>Filtros y búsqueda</span></button>
+    <button class="mi" data-act="newcat">${I("plus",20)}<span>Nueva categoría</span></button>
+    <button class="mi" data-act="copiar">${I("clip",20)}<span>Copiar mes anterior</span></button>
+    <button class="mi red" data-act="logout">${I("logout",20)}<span>Cerrar sesión</span></button>
+  </div><div class="sh-ver">Mis Gastos ${VER}${u && u.email ? " · " + esc(u.email) : ""}</div>`, 1);
+}
+
+// ---- Filtros ----
+function openFiltros() {
+  const f = S.f;
+  const opt = (v, l, cur) => `<option value="${v}" ${cur===v?"selected":""}>${l}</option>`;
+  openSheet(`${shHead("Filtros y búsqueda", 1)}<div class="sh-b">
+    ${fText("f-q", "Buscar", f.q, "Nombre del gasto…")}
+    <div class="fld"><label>Estado</label><div class="chips" id="f-estado">
+      ${[["todas","Todos"],["pagadas","Pagados"],["pendientes","Pendientes"]].map(([v,l]) => `<button class="cs ${f.estado===v?"on":""}" data-act="pick1" data-v="${v}">${l}</button>`).join("")}
+    </div></div>
+    <div class="fld"><label for="f-cat">Categoría</label><select id="f-cat">${opt("all","Todas las categorías",f.cat)}${S.data.secciones.map((s,i) => opt(String(i), esc(s.titulo), f.cat)).join("")}</select></div>
+    <div class="fld"><label for="f-ord">Ordenar por</label><select id="f-ord">
+      ${opt("orig","Orden original",f.orden)}${opt("mayor","Monto (mayor primero)",f.orden)}${opt("menor","Monto (menor primero)",f.orden)}${opt("nombre","Nombre (A-Z)",f.orden)}
+    </select></div></div>
+    <div class="sh-f"><button class="btn gho" data-act="clearf2">Limpiar</button><button class="btn pri" data-act="aplicarf">Aplicar filtros</button></div>`, 1);
+}
+
+// ---- Copiar mes anterior ----
+function copiarMes() {
+  confirmDlg("Copiar mes anterior",
+    "Se copia la <b>estructura y los montos</b> del mes anterior.<br>Los estados de pago vuelven a pendiente, las cuotas avanzan un mes y los ítems ya finalizados no se copian.<br><br>Los gastos marcados como <b>“No se repite”</b> (por ejemplo Comida o Nafta) se dejan afuera.",
+    "Copiar", async () => {
+      const pm = S.month === 0 ? 11 : S.month - 1;
+      const py = S.month === 0 ? S.year - 1 : S.year;
+      const key = `${py}-${String(pm+1).padStart(2,"0")}`;
+      closeSheet(1);
+      loading(true);
+      try {
+        const snap = await getDoc(doc(db, "gastos", key));
+        if (snap.exists()) {
+          const prev = snap.data();
+          // Sin cuotas: se copia tal cual (no se agrega el campo). Con cuotas: avanza un mes; si ya terminó, se descarta.
+          const adv = it => {
+            if (it.cuotas === undefined || it.cuotas === null || it.cuotas === "") return { ...it };
+            const c = avanzarCuota(String(it.cuotas));
+            return c === null ? null : { ...it, cuotas: c };
+          };
+          // Los marcados "No se repite" (repite === false) se dejan afuera
+          let sinRepetir = 0;
+          const cuenta = x => { if (repite(x)) return true; sinRepetir++; return false; };
+          S.data.secciones = deep(prev.secciones || []).map(s => ({
+            ...s,
+            items: (s.items||[]).filter(cuenta).map(it => { const n = adv(it); return n ? { ...n, pagado:false } : null; }).filter(Boolean),
+            ...(s.cats ? { cats: s.cats.filter(cuenta).map(c => ({ ...c, pagado:false, items: (c.items||[]).map(adv).filter(Boolean) })) } : {}),
+          }));
+          S.data.cobrado = deep(prev.cobrado || []).map(c => ({ ...c, monto: 0, pagado: false }));
+          guardar(true);
+          render(true);
+          toast(sinRepetir ? `Mes copiado · ${plural(sinRepetir, "gasto", "gastos")} sin repetir` : "Mes copiado — cuotas actualizadas");
+        } else {
+          toast("No hay datos del mes anterior");
+        }
+      } catch(e) { console.error(e); toast("Error al copiar: " + String((e && e.message) || e).slice(0, 60)); }
+      loading(false);
+    });
+}
+
+// ── Acciones (delegación de eventos) ──────────────────
+const toggleItem = d => {
+  if (d.kind === "item") { const it = S.data.secciones[+d.si].items[+d.ii]; it.pagado = !it.pagado; }
+  else if (d.kind === "cat") { const c = S.data.secciones[+d.si].cats[+d.ci]; c.pagado = !c.pagado; }
+  else if (d.kind === "exitem") { const it = S.data.extras[+d.ei].items[+d.ii]; it.pagado = !it.pagado; }
+  else if (d.kind === "cob") { const x = S.data.cobrado[+d.ci]; x.pagado = !cobrada(x); }
+  guardarDebounced(); render();
 };
 
-window.overlayClick = e => {
-  // No cerrar el modal al hacer click fuera del cuadro.
-  // El modal solo se cierra con el botón "×", "Cancelar" o "Guardar".
+const A = {
+  tab: d => { S.tab = d.tab; S.detail = null; render(true); },
+  detalle: d => { S.detail = +d.si; render(true); },
+  back: () => { S.detail = null; S.tab = "gastos"; render(); },
+  mes: d => {
+    S.month += +d.d;
+    if (S.month > 11) { S.month = 0; S.year++; }
+    if (S.month < 0)  { S.month = 11; S.year--; }
+    cargarMes();
+  },
+  mespick: openMesPick,
+  pyear: d => { PICKYEAR += +d.d; renderMesPick(); },
+  pmes: d => { S.month = +d.m; S.year = PICKYEAR; closeSheet(1); cargarMes(); },
+  more: openMore,
+  close: d => closeSheet(+d.lvl || 1),
+  add: () => openAdd({ tipo: (S.tab === "ingresos" && S.detail === null) ? "ingreso" : "gasto" }),
+  atipo: d => { readAdd(); AS.tipo = d.v; renderAdd(); },
+  asub: d => { readAdd(); AS.sub = d.v; renderAdd(); },
+  apick: () => { readAdd(); pickCategory(AS.si, si => { AS.si = si; renderAdd(); }); },
+  pickcat: d => { closeSheet(2); if (PICKCB) PICKCB(+d.si); },
+  newcat: () => { closeSheet(1); openSecForm(null, 1); },
+  newcat2: () => { openSecForm(null, 2, si => { closeSheet(2); if (PICKCB) PICKCB(si); }); },
+  asave: saveAdd,
+  fsave: () => { if (FORM && FORM.onSave) { const r = FORM.onSave(); if (r !== false) closeSheet(FORM.lvl); } },
+  fdel: () => {
+    const f = FORM;
+    confirmDlg("Eliminar", f.onDelete.text, "Eliminar", () => { f.onDelete.fn(); closeSheet(1); toast("Eliminado"); });
+  },
+  cok: () => { const f = CONF; CONF = null; closeSheet(2); if (f) f(); },
+  mopt: d => { const a = MENU[+d.i]; closeSheet(2); if (a) a.fn(); },
+  pick1: (d, el) => { el.parentElement.querySelectorAll(".on").forEach(x => x.classList.remove("on")); el.classList.add("on"); },
+  toggle: toggleItem,
+  catx: d => { S.exp[d.key] = !S.exp[d.key]; render(); },
+  edititem: d => openEditItem(+d.si, +d.ii),
+  editsec: d => openSecForm(+d.si, 1),
+  editcob: d => openEditCob(+d.ci),
+  editentry: d => {
+    if (d.kind === "item") openEditItem(+d.si, +d.ii); else openEditCat(+d.si, +d.ci);
+  },
+  addsub: d => openAddSub(d.src, +(d.src === "sec" ? d.si : d.ei), +d.ci),
+  menuitem: d => {
+    const si = +d.si, ii = +d.ii, sec = S.data.secciones[si], it = sec.items[ii];
+    const acts = [{ label:"Editar", icon:"edit", fn: () => openEditItem(si, ii) }];
+    if (!esTar(sec)) acts.push({ label: it.pagado ? "Marcar pendiente" : "Marcar pagado", icon:"check", fn: () => toggleItem({ kind:"item", si, ii }) });
+    acts.push({ label: repite(it) ? "No repetir el mes siguiente" : "Repetir el mes siguiente", icon:"repeat", fn: () => { it.repite = !repite(it); guardarDebounced(); render(); } });
+    acts.push({ label:"Eliminar", icon:"trash", cls:"red", fn: () => confirmDlg("Eliminar", `¿Eliminar “${esc(it.nombre)}”?`, "Eliminar", () => { sec.items.splice(ii,1); guardarDebounced(); render(); toast("Eliminado"); }) });
+    openMenu(it.nombre || "Gasto", acts);
+  },
+  menucat: d => {
+    const si = +d.si, ci = +d.ci, sec = S.data.secciones[si], cat = sec.cats[ci];
+    openMenu(cat.label, [
+      { label:"Editar", icon:"edit", fn: () => openEditCat(si, ci) },
+      { label:"Agregar monto", icon:"plus", fn: () => openAddSub("sec", si, ci) },
+      { label: cat.pagado ? "Marcar pendiente" : "Marcar pagado", icon:"check", fn: () => toggleItem({ kind:"cat", si, ci }) },
+      { label: repite(cat) ? "No repetir el mes siguiente" : "Repetir el mes siguiente", icon:"repeat", fn: () => { cat.repite = !repite(cat); guardarDebounced(); render(); } },
+      { label:"Eliminar", icon:"trash", cls:"red", fn: () => confirmDlg("Eliminar", `¿Eliminar “${esc(cat.label)}” y todos sus montos?`, "Eliminar", () => { sec.cats.splice(ci,1); guardarDebounced(); render(); toast("Eliminado"); }) },
+    ]);
+  },
+  menusub: d => {
+    const src = d.src, a = +(src === "sec" ? d.si : d.ei), ci = +d.ci, ii = +d.ii;
+    const arr = src === "sec" ? S.data.secciones[a].cats[ci] : S.data.extras[a];
+    openMenu(arr.items[ii].nota || "Cobro", [
+      { label:"Editar", icon:"edit", fn: () => openEditSub(src, a, ci, ii) },
+      { label:"Eliminar", icon:"trash", cls:"red", fn: () => confirmDlg("Eliminar", "¿Eliminar este cobro?", "Eliminar", () => { arr.items.splice(ii,1); guardarDebounced(); render(); toast("Eliminado"); }) },
+    ]);
+  },
+  menucob: d => {
+    const ci = +d.ci, x = S.data.cobrado[ci];
+    openMenu(x.label, [
+      { label:"Editar", icon:"edit", fn: () => openEditCob(ci) },
+      { label: cobrada(x) ? "Marcar por cobrar" : "Marcar cobrado", icon:"check", fn: () => toggleItem({ kind:"cob", ci }) },
+      { label:"Eliminar", icon:"trash", cls:"red", fn: () => confirmDlg("Eliminar", `¿Eliminar “${esc(x.label)}”?`, "Eliminar", () => { S.data.cobrado.splice(ci,1); guardarDebounced(); render(); toast("Eliminado"); }) },
+    ]);
+  },
+  menuex: d => {
+    const ei = +d.ei, e = S.data.extras[ei];
+    openMenu(e.label, [
+      { label:"Editar", icon:"edit", fn: () => openEditEx(ei) },
+      { label:"Agregar monto", icon:"plus", fn: () => openAddSub("ex", ei) },
+      { label:"Eliminar", icon:"trash", cls:"red", fn: () => confirmDlg("Eliminar", `¿Eliminar “${esc(e.label)}” y todos sus montos?`, "Eliminar", () => { S.data.extras.splice(ei,1); guardarDebounced(); render(); toast("Eliminado"); }) },
+    ]);
+  },
+  filtros: () => { closeSheet(1); openFiltros(); },
+  festado: d => { S.f.estado = d.v; render(); },
+  clearf: () => { S.f = { q:"", estado:"todas", cat:"all", orden:"orig" }; render(); },
+  clearf2: () => { S.f = { q:"", estado:"todas", cat:"all", orden:"orig" }; closeSheet(1); S.tab = "gastos"; S.detail = null; render(true); },
+  aplicarf: () => {
+    S.f = { q: val_("f-q"), estado: grpVal("f-estado") || "todas", cat: val_("f-cat") || "all", orden: val_("f-ord") || "orig" };
+    closeSheet(1); S.tab = "gastos"; S.detail = null; render(true);
+  },
+  copiar: () => { closeSheet(1); copiarMes(); },
+  logout: () => { closeSheet(1); signOut(auth); },
 };
 
-// ── Helpers ───────────────────────────────────────────
-function svgIcon(path, size) {
-  return `<svg width="${size||13}" height="${size||13}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px">${path}</svg>`;
-}
-const ICONS = {
-  edit:      (s) => svgIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>', s),
-  trash:     (s) => svgIcon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>', s),
-  close:     (s) => svgIcon('<path d="M18 6 6 18"/><path d="M6 6l12 12"/>', s),
-  check:     (s) => svgIcon('<path d="M20 6 9 17l-5-5"/>', s),
-  lock:      (s) => svgIcon('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', s),
-  unlock:    (s) => svgIcon('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2.1"/>', s),
-  wallet:    (s) => svgIcon('<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>', s),
-  clipboard: (s) => svgIcon('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>', s),
-};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const fn = A[el.dataset.act];
+  if (fn) fn(el.dataset, el, e);
+});
 
-function q(id)     { return document.getElementById(id); }
-function ce(tag)   { return document.createElement(tag); }
-function num(v)    { return parseFloat(v)||0; }
-function deep(o)   { return JSON.parse(JSON.stringify(o)); }
-function esc(s)    {
-  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-}
-function ars(n) {
-  return "$" + (isNaN(n)?0:n).toLocaleString("es-AR",
-    { minimumFractionDigits:0, maximumFractionDigits:2 });
-}
-function toast(msg) {
-  const t = q("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2200);
-}
-function loading(show) {
-  q("loading").classList.toggle("show", show);
-}
+// Búsqueda en vivo (re-renderiza solo la lista para no perder el foco)
+document.addEventListener("input", e => {
+  if (e.target.id === "gsearch") {
+    S.f.q = e.target.value;
+    const l = q("glist");
+    if (l) l.innerHTML = gastosListHtml();
+  }
+});
+
+// Íconos fijos de la barra inferior
+q("nv-inicio").innerHTML   = I("home", 22)    + "<span>Inicio</span>";
+q("nv-gastos").innerHTML   = I("receipt", 22) + "<span>Gastos</span>";
+q("nv-fab").innerHTML      = I("plus", 28);
+q("nv-ingresos").innerHTML = I("trend", 22)   + "<span>Ingresos</span>";
+q("nv-more").innerHTML     = I("hdots", 22)   + "<span>Más</span>";
+q("nav").dataset.ver = VER;
 
 </script>
 </body>

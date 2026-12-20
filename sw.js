@@ -1,4 +1,4 @@
-const CACHE_NAME = "gastos-shell-v1";
+const CACHE_NAME = "gastos-shell-v8";
 const APP_SHELL = [
   "./",
   "./index.html",

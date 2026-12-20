@@ -70,3 +70,78 @@ Bug real confirmado con captura del celular (APK) y de la web: el botón de elim
 - Verificado con medición real (no estimada) inyectando el HTML/CSS actualizado en la página en vivo: 0px de desborde en 1280px y en 375px (ancho de celular típico).
 
 Snapshot completo de esta versión en `versions/v7/`.
+
+## v8 — 2026-10-05
+Rediseño completo de la interfaz siguiendo el mockup (app móvil con barra inferior). **Los datos de Firestore no cambian**: lo que ya cargaste se ve igual.
+
+- Nueva navegación inferior: **Inicio · Gastos · (+) · Ingresos · Más**.
+- **Inicio**: resumen del mes (Gastos, Ingresos, Diferencia, Pendiente), dona de gastos por categoría y barra Pagado vs Pendiente.
+- **Gastos**: lista de categorías con ícono, barra de progreso y "N pagados · M pendientes"; buscador en vivo, filtros (Todas/Pagadas/Pendientes) y hoja de filtros con categoría y orden.
+- **Detalle de categoría**: encabezado de color, Pagado/Pendiente, filas con estado tocable, cuotas, menú ⋮ (editar / marcar / eliminar).
+- **Agregar / editar gasto** en hoja inferior, con selector de categoría en grilla y alta de categoría nueva (color + ícono).
+- **Ingresos**: cobrado + ingresos extra, con conceptos expandibles.
+- Selector de mes (calendario), menú Más (filtros, nueva categoría, copiar mes, cerrar sesión) y versión visible en el encabezado.
+- Se mantiene: monto automático de Débito desde cada tarjeta (con modo manual), cuotas con fecha de fin, conceptos con varios cobros en "Extras".
+- Se elimina de raíz el bug de botones que se salían de la tarjeta (filas con flex en vez de grilla de ancho fijo). Verificado sin desborde hasta 340px.
+- "Copiar mes anterior" ahora también reinicia el pago y avanza cuotas dentro de los conceptos de "Extras".
+- Pruebas automáticas (56 verificaciones) de totales, alta/edición/baja, filtros, ingresos y copia de mes.
+- No incluido por no existir en tus datos: fecha y repetición del gasto (pantalla 8 del mockup).
+
+Snapshot completo en `versions/v8/`.
+
+## v9 — 2026-10-05
+Primera APK de Mis Gastos (Capacitor, `C:\Users\juani\Desktop\Gastos-App`, appId `com.juanimm.gastos`).
+
+- Dentro de la app: botón **atrás** de Android (cierra hoja → vuelve del detalle → vuelve a Inicio → sale) y color de los íconos de la barra de estado según la pantalla.
+- Ingreso con Google dentro de la APK: muestra un aviso claro (no funciona en el WebView); usar email y contraseña.
+- Ícono de la app (el `$` azul) y nombre "Mis Gastos".
+- APK: `Gastos-App\Gastos-v9-debug.apk`.
+
+Snapshot completo en `versions/v9/`.
+
+## v10 — 2026-10-23
+Fix: "Copiar mes anterior" mostraba "Error al copiar" y no copiaba nada.
+
+- **Causa**: al avanzar las cuotas, los cobros que no tenían el campo `cuotas` (conceptos de "Extras" viejos, gastos cargados sin cuotas) quedaban con `cuotas: undefined`, y Firestore rechaza valores `undefined`; el guardado fallaba y se cancelaba toda la copia.
+- Los cobros sin cuotas ahora se copian tal cual; con cuotas avanzan un mes y los terminados se descartan.
+- Todo guardado pasa por una limpieza de campos `undefined`, para que no vuelva a pasar por otra vía.
+- Si algo falla al copiar, el aviso ahora indica el motivo real.
+- Reproducido y verificado con un simulador que rechaza `undefined` igual que Firestore.
+
+Snapshot completo en `versions/v10/`.
+
+## v11 — 2026-10-23
+Opción para elegir qué gastos se repiten al "Copiar mes anterior".
+
+- Nuevo interruptor **"Se repite el mes siguiente"** al agregar y al editar un gasto o un concepto de Extras. También en el menú ⋮ ("No repetir / Repetir el mes siguiente").
+- Por defecto: gastos normales y tarjetas **se repiten**; los conceptos nuevos de **Extras y Variables** (Comida, Nafta…) **no se repiten**.
+- Lo ya cargado sin la marca sigue copiándose como antes; se puede cambiar uno por uno.
+- Los marcados quedan con la etiqueta **"No se repite"** en la lista.
+- "Copiar mes anterior" deja afuera los marcados y avisa cuántos quedaron sin repetir.
+- El aviso de la copia ya no se pisa con "Guardado".
+- Verificado con pruebas automáticas (16 comprobaciones: qué se copia y qué no, valores por defecto, edición y menú ⋮).
+
+Snapshot completo en `versions/v11/`.
+
+## v12 — 2026-12-20
+Los ingresos solo suman cuando están marcados como cobrados.
+
+- Cada ingreso (lista "Cobrado / Ingresos" e "Ingresos extra") tiene estado **Cobrado / Por cobrar**, que se cambia tocando la etiqueta, desde el menú ⋮ o al editar.
+- **Ingresos**, **Diferencia / Quedan** y los gráficos usan solo lo cobrado. Lo que está por cobrar no se suma.
+- Inicio muestra debajo de Ingresos: "+ $X por cobrar". La pantalla Ingresos muestra Cobrado, Por cobrar y Quedan (cobrado − gastos).
+- Al agregar un ingreso, "¿Ya lo cobraste?" arranca **apagado**: no suma hasta que lo marques.
+- Ingresos viejos sin marca (cargados antes de esta versión) se consideran cobrados; los ingresos extra que no estaban marcados como cobrados pasan a "por cobrar".
+- "Copiar mes anterior": los ingresos copiados vuelven a "por cobrar" con monto en 0.
+- Verificado con pruebas automáticas (18 comprobaciones).
+
+Snapshot completo en `versions/v12/`.
+
+## v13 — 2026-12-20
+Diseño de escritorio (PC) y accesos más directos a Ingresos.
+
+- **PC (pantallas ≥ 900 px)**: menú lateral fijo con botón **+ Agregar** y accesos a Inicio, Gastos, Ingresos y Más; el contenido usa todo el ancho (tarjetas en columnas); las ventanas de agregar/editar se abren centradas en vez de desde abajo.
+- **Inicio**: las tarjetas "Gastos" e "Ingresos" ahora son botones, y arriba a la derecha hay "Gastos ›" e "Ingresos ›".
+- En el celular no cambia nada del diseño (barra inferior como antes).
+- Capturas del resultado en `versions/v13/capturas/`.
+
+Snapshot completo en `versions/v13/`.
